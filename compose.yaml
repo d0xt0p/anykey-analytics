@@ -1,0 +1,48 @@
+services:
+  goaccess:
+    build: ./report
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 384m
+    cpus: 0.6
+    environment:
+      SITE: ${SITE:-anykey.blog}
+      HOST_ID: "${HOST_ID:-1}"
+      UTC_OFFSET: "${UTC_OFFSET:-4}"
+      DAYS: "${DAYS:-7}"
+      INTERVAL: "${INTERVAL:-900}"
+    volumes:
+      - type: bind
+        source: ${NPM_LOGS:?Specify NPM_LOGS in .env}
+        target: /logs
+        read_only: true
+        bind:
+          create_host_path: false
+      - reports:/reports
+    healthcheck:
+      test: ["CMD", "python3", "/app/report.py", "--health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+  web:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REPORT_PORT:-17890}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    mem_limit: 64m
+    volumes:
+      - reports:/srv:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  reports:
