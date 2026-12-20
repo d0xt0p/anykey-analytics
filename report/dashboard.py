@@ -1,0 +1,116 @@
+import os,sys,datetime as dt,json,re,gzip,ipaddress,base64,time
+from pathlib import Path
+from collections import Counter,defaultdict
+from urllib.parse import urlsplit,unquote,parse_qs,quote
+from report import BASE,LINE,ZONE,SITE,stamp,AUTO
+
+ROOT=Path(__file__).parent
+DAY=86400
+WINDOWS={1:24,7:28,30:30}
+POST=re.compile(r'^/\d{4}/\d{2}/\d{2}/[^/]+/?$')
+ALIASES={'yt':'youtube','tg':'telegram','vkontakte':'vk','ig':'instagram','tt':'tiktok','zen':'dzen','t.me':'telegram','youtu.be':'youtube'}
+DOMAINS={'google.com':'google','google.ru':'google','yandex.ru':'yandex','ya.ru':'yandex','yandex.com':'yandex','vk.com':'vk','vk.ru':'vk','youtube.com':'youtube','telegram.org':'telegram','instagram.com':'instagram','dzen.ru':'dzen','tiktok.com':'tiktok','t.me':'telegram','youtu.be':'youtube'}
+def source(ref,utm):
+    if utm:return ALIASES.get(utm,utm)
+    try:domain=urlsplit(ref).hostname
+    except ValueError:domain=None
+    if not domain:return 'direct'
+    if domain in (SITE,'www.'+SITE):return 'internal'
+    for k,v in DOMAINS.items():
+        if domain==k or domain.endswith('.'+k):return v
+    return domain[:90]
+
+def netlist(s):
+    return [ipaddress.ip_network(x.strip(),strict=False) for x in s.split(',') if x.strip()]
+
+def blank(n):
+    return dict(count=0,users=set(),chart=[0]*n,posts=defaultdict(set),hits=Counter(),src=Counter(),devices=Counter(),tags=Counter(),excluded=0)
+def collect(folder,now,cache,exclude=''):
+    networks=netlist(exclude)
+    buckets={d:[blank(n),blank(n)] for d,n in WINDOWS.items()}
+    files=[f for f in folder.glob(BASE+'*') if re.fullmatch(re.escape(BASE)+r'(?:[.-][0-9.-]+)?(?:\.gz)?',f.name) and not f.is_symlink() and f.is_file()]
+    if folder/BASE not in files: raise RuntimeError('No current log')
+    earliest=now
+    unmatched=0
+    for p in files:
+        with (gzip.open if p.suffix=='.gz' else open)(p,'rt',errors='replace') as f:
+            for raw in f:
+                if not raw.endswith('\n'):continue
+                match=LINE.match(raw)
+                if not match:
+                    unmatched+=1
+                    continue
+                date,code,method,host,uri,ip,size,ua,ref=match.groups()
+                if host.lower() not in (SITE,'www.'+SITE):continue
+                try:t=stamp(date).timestamp()
+                except ValueError:
+                    unmatched+=1
+                    continue
+                earliest=min(earliest,t)
+                age=now-t
+                if age<0 or age>=60*DAY or code!='200' or method!='GET':continue
+                path,_,q=uri.partition('?')
+                path=unquote(path).rstrip('/')
+                if not POST.fullmatch(path) or 'Mozilla/' not in ua or AUTO.search(ua) or re.search('facebookexternalhit|lighthouse|bingpreview|slurp|phantomjs',ua,re.I):continue
+                try:address=ipaddress.ip_address(ip)
+                except ValueError:continue
+                args=parse_qs(q)
+                def param(k):
+                    return re.sub('[^a-z0-9_.-]','_',args.get('utm_'+k,[''])[0].lower()[:64])
+                utm=param('source')
+                skip=utm=='test' or param('campaign')=='dashboard_test' or any(address in net for net in networks)
+                src=source(ref,utm)
+                device=next((k for k in ['Android','iPhone','iPad','Windows','Macintosh','Linux'] if k in ua),'Прочие')
+                # A process-local identity, never written to disk.
+                uid=hash((address,ua))
+                for d,n in WINDOWS.items():
+                    length=d*DAY
+                    if age>=length*2:continue
+                    b=buckets[d][int(age>=length)]
+                    if skip:
+                        b['excluded']+=1
+                        continue
+                    b['users'].add(uid)
+                    b['count']+=1
+                    b['chart'][n-1-int((age%length)*n/length)]+=1
+                    b['posts'][path].add(uid)
+                    b['hits'][path]+=1
+                    b['src'][src]+=1
+                    b['devices'][device]+=1
+                    if utm:b['tags'][(src,param('medium'),param('campaign'),param('content'))]+=1
+    try:titles=json.loads(cache.read_text())
+    except (OSError,ValueError):titles={}
+    def label(t):return dt.datetime.fromtimestamp(t,ZONE).strftime('%d.%m %H:%M')
+    result=dict(site=SITE,updated=label(now),offset=ZONE.tzname(None),oldest=label(earliest),bad=unmatched,filter=bool(networks),titles=len(titles),windows={})
+    for d,(a,b) in buckets.items():
+        def stats(x):
+            return [x['count'],len(x['users']),x['count']-sum(map(len,x['posts'].values())),len(x['hits'])]
+        articles=[]
+        for path in sorted(a['hits'].keys()|b['hits'].keys(),key=lambda k:(-a['hits'][k],-b['hits'][k],k)):
+            name=titles.get(path) or path.split('/')[-1].replace('-',' ').capitalize()
+            articles.append([name,'https://'+SITE+quote(path,safe='/')+'/',a['hits'][path],len(a['posts'][path]),b['hits'][path]])
+        length=d*DAY
+        n=WINDOWS[d]
+        result['windows'][d]=dict(current=stats(a),previous=stats(b),chart=a['chart'],prior=b['chart'],labels=[label(now-length+i*length/n) for i in range(n)],since=label(now-length),prevSince=label(now-2*length),complete=now-earliest>=length,compare=now-earliest>=2*length,articles=articles,src=a['src'].most_common(100),devices=a['devices'].most_common(),tags=[[*k,v] for k,v in a['tags'].most_common(100)],excluded=a['excluded'])
+    return result
+
+def publish(data,out):
+    content=(ROOT/'dashboard.html').read_text().replace('@@ANY@@',base64.b64encode((ROOT/'any.webp').read_bytes()).decode()).replace('@@DATA@@',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
+    tmp=out/'dashboard.tmp'
+    tmp.write_text(content)
+    tmp.chmod(0o644)
+    tmp.replace(out/'dashboard.html')
+
+if __name__=='__main__':
+    from report import INTERVAL
+    while True:
+        try:
+            cache=Path('/cache/titles.json')
+            for _ in range(10):
+                if cache.is_file():break
+                time.sleep(1)
+            data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
+            publish(data,Path('/reports'))
+            print('Dashboard OK',data['updated'],'titles',data['titles'],'unmatched',data['bad'],flush=True)
+        except Exception as e:print('Dashboard error',type(e).__name__,str(e)[:160],flush=True)
+        time.sleep(INTERVAL)
