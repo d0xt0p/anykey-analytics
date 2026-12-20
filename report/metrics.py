@@ -87,4 +87,4 @@ def publish22(data,cache,out,weekly,links):
     bot=snapshot(data)
     if 'shlink' in data:bot['shlink']=data['shlink']
     save(weekly/'bot.json',bot)
-    save(out/'summary-v1.json',publisher(data))
+    save(out/'summary-v1.json',publisher(data),mode=0o644)

@@ -76,3 +76,23 @@ with tempfile.TemporaryDirectory() as tmp:
 assert bot.failure(URLError('x'),'fake')[1]
 assert bot.failure(HTTPError('url',400,'x',{},io.BytesIO(b'{"description":"Bad Request fake"}')),'fake')==('HTTP 400 Bad Request ***',False,0)
 print('2.2 OK: API, Publisher, access, charts, calendar, deduplication, spike, HTTP 400/429, Shlink')
+
+# A report from the previous container can be newer than the upgrade start.
+from dashboard import generate,ready
+import os
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    (root/'dashboard.html').write_text('fresh legacy HTML')
+    assert not ready(root,root,'new',time.time())
+    old=os.umask(0o077)
+    try:generate(data,root/'titles',root,root,root/'links','new')
+    finally:os.umask(old)
+    assert ready(root,root,'new',time.time())
+    assert not ready(root,root,'previous',time.time())
+    path=root/'summary-v1.json'
+    assert path.stat().st_mode & 0o004
+    path.write_text('{}')
+    assert not ready(root,root,'new',time.time())
+    path.unlink()
+    assert not ready(root,root,'new',time.time())
+print('2.2.1 OK: old HTML rejected, publisher and bot consistent, stale/wrong/missing files rejected')

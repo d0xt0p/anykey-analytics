@@ -124,20 +124,60 @@ def publish(data,out):
     tmp.chmod(0o644)
     tmp.replace(out/'dashboard.html')
 
+def ready(out,weekly,host,now):
+    try:
+        mark=json.loads((weekly/'ready.json').read_text())
+        if mark['host']!=host or not 0<=now-mark['completed']<int(os.getenv('INTERVAL','900'))*2+120:
+            return False
+        for path,key in ((out/'dashboard.html','html'),(out/'summary-v1.json','api'),(weekly/'bot.json','bot')):
+            st=path.stat()
+            if not st.st_size or st.st_mtime_ns!=mark[key]:return False
+        api=json.loads((out/'summary-v1.json').read_text())
+        bot=json.loads((weekly/'bot.json').read_text())
+        return (api['version']==1 and api['updated']==bot['updated']==mark['updated']
+                and api['totals']==bot['seven']['totals'] and len(api['rows'])==api['totals'][3]
+                and sum(r[1] for r in api['rows'])==api['totals'][0])
+    except (OSError,ValueError,TypeError,KeyError,IndexError):return False
+
+def generate(data,cache,out,weekly,links,host):
+    from bridge import summary,save
+    from metrics import publish22
+    save(weekly/'latest.json',summary(data))
+    publish22(data,cache,out,weekly,links)
+    publish(data,out)
+    save(weekly/'ready.json',dict(host=host,completed=int(time.time()),updated=data['now'],
+        html=(out/'dashboard.html').stat().st_mtime_ns,api=(out/'summary-v1.json').stat().st_mtime_ns,
+        bot=(weekly/'bot.json').stat().st_mtime_ns))
+
 if __name__=='__main__':
+    import socket
     from report import INTERVAL
+    cache=Path('/cache/titles.json')
+    out,weekly=Path('/reports'),Path('/weekly')
+    host=socket.gethostname()
+    if '--ready' in sys.argv:
+        sys.exit(0 if ready(out,weekly,host,time.time()) else 1)
+    if '--check' in sys.argv:
+        from metrics import snapshot,publisher
+        from bot import chart
+        data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
+        bot=snapshot(data)
+        api=publisher(data)
+        if api['totals']!=bot['seven']['totals'] or not chart(bot['seven']).startswith(b'\x89PNG'):
+            sys.exit('Preflight failed')
+        json.dumps([api,bot],allow_nan=False)
+        print('Preflight OK: logs, API v1, bot and PNG')
+        sys.exit(0)
     while True:
         try:
-            cache=Path('/cache/titles.json')
             for _ in range(10):
                 if cache.is_file():break
                 time.sleep(1)
             data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
-            from bridge import summary,save
-            save(Path('/weekly/latest.json'),summary(data))
-            from metrics import publish22
-            publish22(data,cache,Path('/reports'),Path('/weekly'),Path('/links/stats.json'))
-            publish(data,Path('/reports'))
+            generate(data,cache,out,weekly,Path('/links/stats.json'),host)
             print('Dashboard OK',data['updated'],'titles',data['titles'],'unmatched',data['bad'],flush=True)
-        except Exception as e:print('Dashboard error',type(e).__name__,str(e)[:160],flush=True)
+        except Exception as e:
+            print('Dashboard error',type(e).__name__,str(e)[:160],flush=True)
+            time.sleep(20)
+            continue
         time.sleep(INTERVAL)

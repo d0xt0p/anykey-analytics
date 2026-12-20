@@ -26,6 +26,7 @@ printf '%s\n' "$dst" > "$backup/target"
 echo "Rollback: bash $backup/rollback.sh"
 restore_on_error(){
   trap - ERR
+  docker compose logs --tail=12 dashboard web titles || true
   echo "Ошибка обновления, восстанавливаю 2.1"
   bash "$backup/rollback.sh"
   exit 1
@@ -38,25 +39,30 @@ cp "$src"/{compose.yaml,nginx.conf} .
 cp "$src"/report/{report.py,bot.py,metrics.py,bridge.py,any.webp,titles.py,dashboard.py,dashboard.html,Dockerfile} report/
 docker compose config -q
 docker compose build dashboard titles bridge
+docker compose run --rm --no-deps -T dashboard --check
 port=$(sed -n 's/^REPORT_PORT=//p' .env)
 port=${port:-17890}
 docker compose up -d titles
 docker compose stop bridge
-started=$(date +%s)
 docker compose up -d --no-deps --force-recreate dashboard
+echo 'Ожидаю новый HTML, API v1 и отчёт Telegram от запущенного контейнера...'
 fresh() {
-    docker compose exec -T dashboard python3 -c "import os; p='/reports/dashboard.html'; exit(0 if os.path.isfile(p) and os.stat(p).st_mtime >= $started else 1)"
+    docker compose exec -T dashboard python3 /app/dashboard.py --ready
 }
 for n in {1..120}; do
-  if fresh; then break; fi
-  sleep 2
+    if fresh; then break; fi
+    if (( n % 15 == 0 )); then docker compose logs --tail=4 dashboard; fi
+    sleep 2
 done
 fresh || { docker compose logs --tail=20 dashboard titles; restore_on_error; }
-docker compose up -d --no-deps --force-recreate web bridge
+docker compose up -d --no-deps --force-recreate web
+docker compose exec -T web nginx -t
 docker compose ps
 docker compose logs --tail=6 dashboard titles bridge
 for path in / /articles.html /technical/ /api/v1/summary.json; do
     curl -fsS --retry 5 --retry-connrefused --retry-delay 1 -o /dev/null -w "$path HTTP %{http_code}\n" "http://127.0.0.1:$port$path"
 done
-curl -fsS "http://127.0.0.1:$port/api/v1/summary.json" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]==1 and sum(r[1] for r in d["rows"])==d["totals"][0]; print("Publisher OK",d["period"],d["totals"])'
+json=$(curl -fsS "http://127.0.0.1:$port/api/v1/summary.json")
+python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]==1 and sum(r[1] for r in d["rows"])==d["totals"][0]; print("Publisher OK",d["period"],d["totals"])' <<< "$json"
+docker compose up -d --no-deps --force-recreate bridge
 trap - ERR

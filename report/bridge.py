@@ -14,9 +14,10 @@ KEYS=Path('/run/keys')
 STATE=Path('/links')
 WEEK=Path('/weekly/latest.json')
 
-def save(path,data):
+def save(path,data,mode=None):
     tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,ensure_ascii=False))
+    if mode is not None:tmp.chmod(mode)
     tmp.replace(path)
 
 def summary(data):

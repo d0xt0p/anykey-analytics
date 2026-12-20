@@ -58,7 +58,7 @@ services:
       - weekly:/weekly
       - links:/links:ro
     healthcheck:
-      test: ["CMD", "python3", "-c", "import time,os;assert time.time()-os.stat('/reports/dashboard.html').st_mtime < int(os.environ['INTERVAL'])*2+120"]
+      test: ["CMD", "python3", "/app/dashboard.py", "--ready"]
       interval: 60s
       timeout: 10s
       retries: 3
