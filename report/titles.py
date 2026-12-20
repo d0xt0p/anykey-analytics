@@ -43,5 +43,5 @@ if __name__=='__main__':
             print('WordPress OK',len(titles),flush=True)
             time.sleep(21600)
         except Exception as e:
-            print('WordPress error',type(e).__name__,getattr(e,'code',''),flush=True)
+            print('WordPress error',type(e).__name__,repr(getattr(e,'reason',e)),flush=True)
             time.sleep(600)
