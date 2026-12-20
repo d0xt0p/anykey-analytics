@@ -55,6 +55,8 @@ services:
           create_host_path: false
       - reports:/reports
       - titles:/cache:ro
+      - weekly:/weekly
+      - links:/links:ro
     healthcheck:
       test: ["CMD", "python3", "-c", "import time,os;assert time.time()-os.stat('/reports/dashboard.html').st_mtime < int(os.environ['INTERVAL'])*2+120"]
       interval: 60s
@@ -73,6 +75,22 @@ services:
       SITE: ${SITE:-anykey.blog}
     volumes:
       - titles:/cache
+  bridge:
+    build: ./report
+    entrypoint: ["python3","/app/bridge.py"]
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 96m
+    environment:
+      SITE: ${SITE:-anykey.blog}
+      UTC_OFFSET: "${UTC_OFFSET:-4}"
+      INTERVAL: "${INTERVAL:-900}"
+    volumes:
+      - ./.keys:/run/keys:ro
+      - weekly:/weekly:ro
+      - links:/links
   web:
     image: nginxinc/nginx-unprivileged:stable-alpine
     restart: unless-stopped
@@ -90,3 +108,5 @@ services:
 volumes:
   reports:
   titles:
+  weekly:
+  links:

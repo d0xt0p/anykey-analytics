@@ -20,12 +20,25 @@ def source(ref,utm):
         if domain==k or domain.endswith('.'+k):return v
     return domain[:90]
 
+DOMAINS.update({'bing.com':'bing','duckduckgo.com':'duckduckgo','search.yahoo.com':'yahoo','go.mail.ru':'mail','facebook.com':'facebook','ok.ru':'ok','x.com':'twitter','twitter.com':'twitter','reddit.com':'reddit','linkedin.com':'linkedin','rutube.ru':'rutube'})
+def owner_hits(folder):
+    hits=Counter()
+    for path in folder.glob('anykey-owner.log*'):
+        if path.is_symlink() or not path.is_file():continue
+        with (gzip.open if path.suffix=='.gz' else open)(path,'rt',errors='replace') as f:
+            for line in f:
+                parts=line.rstrip('\n').split('|',2)
+                if len(parts)==3:hits[tuple(parts)]+=1
+    return hits
+
 def netlist(s):
     return [ipaddress.ip_network(x.strip(),strict=False) for x in s.split(',') if x.strip()]
 
 def blank(n):
     return dict(count=0,users=set(),chart=[0]*n,posts=defaultdict(set),hits=Counter(),src=Counter(),devices=Counter(),tags=Counter(),excluded=0)
 def collect(folder,now,cache,exclude=''):
+    owners=owner_hits(folder)
+    rows,clients,posts,ignored=[],{},{},[]
     networks=netlist(exclude)
     buckets={d:[blank(n),blank(n)] for d,n in WINDOWS.items()}
     files=[f for f in folder.glob(BASE+'*') if re.fullmatch(re.escape(BASE)+r'(?:[.-][0-9.-]+)?(?:\.gz)?',f.name) and not f.is_symlink() and f.is_file()]
@@ -50,6 +63,9 @@ def collect(folder,now,cache,exclude=''):
                 age=now-t
                 if age<0 or age>=60*DAY or code!='200' or method!='GET':continue
                 path,_,q=uri.partition('?')
+                key=(date,ip,path)
+                owner=owners[key]>0
+                if owner:owners[key]-=1
                 path=unquote(path).rstrip('/')
                 if not POST.fullmatch(path) or 'Mozilla/' not in ua or AUTO.search(ua) or re.search('facebookexternalhit|lighthouse|bingpreview|slurp|phantomjs',ua,re.I):continue
                 try:address=ipaddress.ip_address(ip)
@@ -58,11 +74,15 @@ def collect(folder,now,cache,exclude=''):
                 def param(k):
                     return re.sub('[^a-z0-9_.-]','_',args.get('utm_'+k,[''])[0].lower()[:64])
                 utm=param('source')
-                skip=utm=='test' or param('campaign')=='dashboard_test' or any(address in net for net in networks)
+                skip=owner or utm=='test' or param('campaign')=='dashboard_test' or any(address in net for net in networks)
                 src=source(ref,utm)
                 device=next((k for k in ['Android','iPhone','iPad','Windows','Macintosh','Linux'] if k in ua),'Прочие')
                 # A process-local identity, never written to disk.
-                uid=hash((address,ua))
+                uid=clients.setdefault((address,ua),len(clients))
+                if skip:ignored.append([int(t),int(owner)])
+                else:
+                    idx=posts.setdefault(path,len(posts))
+                    rows.append([int(t),idx,uid,src,device,[src,param('medium'),param('campaign'),param('content')] if utm else None])
                 for d,n in WINDOWS.items():
                     length=d*DAY
                     if age>=length*2:continue
@@ -82,6 +102,8 @@ def collect(folder,now,cache,exclude=''):
     except (OSError,ValueError):titles={}
     def label(t):return dt.datetime.fromtimestamp(t,ZONE).strftime('%d.%m %H:%M')
     result=dict(site=SITE,updated=label(now),offset=ZONE.tzname(None),oldest=label(earliest),bad=unmatched,filter=bool(networks),titles=len(titles),windows={})
+    result.update(now=now,first=max(earliest,now-60*DAY),shift=int(ZONE.utcoffset(None).total_seconds()),rows=rows,ignored=ignored,
+                  posts=[[titles.get(path) or path.split('/')[-1].replace('-',' ').capitalize(),'https://'+SITE+quote(path,safe='/')+'/'] for path in posts])
     for d,(a,b) in buckets.items():
         def stats(x):
             return [x['count'],len(x['users']),x['count']-sum(map(len,x['posts'].values())),len(x['hits'])]
@@ -95,6 +117,7 @@ def collect(folder,now,cache,exclude=''):
     return result
 
 def publish(data,out):
+    data={k:v for k,v in data.items() if k!='windows'}
     content=(ROOT/'dashboard.html').read_text().replace('@@ANY@@',base64.b64encode((ROOT/'any.webp').read_bytes()).decode()).replace('@@DATA@@',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
     tmp=out/'dashboard.tmp'
     tmp.write_text(content)
@@ -110,6 +133,10 @@ if __name__=='__main__':
                 if cache.is_file():break
                 time.sleep(1)
             data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
+            from bridge import summary,save
+            save(Path('/weekly/latest.json'),summary(data))
+            try:data['shlink']=json.loads(Path('/links/stats.json').read_text())
+            except (OSError,ValueError):pass
             publish(data,Path('/reports'))
             print('Dashboard OK',data['updated'],'titles',data['titles'],'unmatched',data['bad'],flush=True)
         except Exception as e:print('Dashboard error',type(e).__name__,str(e)[:160],flush=True)

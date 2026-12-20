@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sum(w['chart'])==4 and w['articles'][0][2:]==[3,2,1]
     assert d['windows'][7]['compare'] and not d['windows'][30]['compare']
     assert '192.0.2.' not in json.dumps(d)
-    d['windows'][1]['articles'][0][0]='</script><script>alert(1)</script>'
+    d['posts'][0][0]='</script><script>alert(1)</script>'
     publish(d,p)
     assert '</script><script>alert' not in (p/'dashboard.html').read_text()
 print('Dashboard OK')

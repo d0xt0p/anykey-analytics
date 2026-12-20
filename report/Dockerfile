@@ -5,5 +5,5 @@ WORKDIR /app
 COPY report.py .
 RUN python3 report.py --self-test
 ENTRYPOINT ["python3","/app/report.py"]
-COPY any.webp dashboard.py dashboard.html titles.py ./
+COPY any.webp dashboard.py dashboard.html bridge.py titles.py ./
 RUN python3 -c "import dashboard, titles, ssl; assert ssl.create_default_context().cert_store_stats()['x509_ca'] > 0"
