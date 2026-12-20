@@ -76,8 +76,17 @@ function ratings(){
 }
 function shlink(){
  const s=data.shlink;
- if(!s)return '<div class="box">Нет снимка Shlink. Подключите API в настройках сервера и дождитесь обновления.</div>';
- return '<section class="box"><h2>Короткие ссылки · '+s.items.length+'</h2><p class="sub">За всё время по данным API на '+label(s.updated)+'. Переходы могут включать роботов и повторные запросы. Прочерк означает, что API не вернул разбивку.</p><div class="scroll"><table><thead><tr><th>Код</th><th>Все переходы</th><th>Без известных ботов</th></tr></thead><tbody>'+s.items.map(([k,n,u])=>'<tr><td>'+esc(k)+'</td><td>'+fmt(n)+'</td><td>'+(u==null?'—':fmt(u))+'</td></tr>').join('')+'</tbody></table></div></section>';
+ if(!s)return '<div class="box">Пока нет снимка Shlink. Проверьте подключение в bridge.</div>';
+ return '<section class="box"><div class="row"><h2>Короткие ссылки · '+s.items.length+'</h2><input placeholder="Код или название" id="link-search" aria-label="Поиск по коду или статье"></div><p class="sub">Все даты · '+label(s.updated)+' · повторные переходы учитываются. Прочерк означает, что данных нет.</p><div class="scroll"><table><thead><tr><th>Статья и код</th><th>Переходы</th><th>Без известных ботов</th><th>Боты</th></tr></thead><tbody id="codes">'+s.items.map(([k,n,u])=>'<tr><td>'+esc(s.titles?.[k]||'Без сопоставления')+'<br><small>'+esc(k)+'</small></td><td>'+fmt(n)+'</td><td>'+(u==null?'—':fmt(u))+'</td><td>'+(u==null?'—':fmt(n-u)+(n?' · '+Math.round(100*(n-u)/n)+'%':''))+'</td></tr>').join('')+'</tbody></table></div></section>';
+}
+function networks(){
+ const keys=['youtube','vk','telegram','dzen','instagram','tiktok','facebook','twitter','ok','reddit','linkedin','rutube'];
+ const curr=win.now,prior=data.rows.filter(r=>r[0]>=2*win.start-win.end&&r[0]<win.start);
+ const entries=keys.map(k=>{
+   const hits=curr.filter(r=>r[3]===k),before=prior.filter(r=>r[3]===k).length;
+   return [k,hits.length,new Set(hits.map(r=>r[2])).size,hits.filter(r=>r[5]).length,before]
+ }).filter(r=>r[1]||win.compare&&r[4]).sort((a,b)=>b[1]-a[1]);
+ return '<section class="box"><h2>Соцсети за выбранный период</h2><p class="sub">Источник по UTM или Referer. Уникальность считается отдельно для каждой площадки. Данных о показах роликов нет.</p><div class="scroll"><table><thead><tr><th>Площадка</th><th>Просмотры</th><th>Посетители ≈</th><th>С UTM</th><th>Ранее</th><th>Δ %</th></tr></thead><tbody>'+entries.map(([k,n,u,t,b])=>'<tr><td>'+esc(names[k]||k)+'</td><td>'+n+'</td><td>'+u+'</td><td>'+t+'</td><td>'+(win.compare?b:'—')+'</td><td>'+delta(n,b)+'</td></tr>').join('')+'</tbody></table></div>'+(!entries.length?'<p class="empty">Переходов за период нет</p>':'')+'</section>';
 }
 function theme(light){
  document.body.classList.toggle('light',light);el('theme').textContent=light?'☾ Тёмная':'☀ Светлая';
@@ -151,11 +160,12 @@ function draw(){
  }else if(page==='articles')content=table(true);
  else if(page==='calendar')content=heat();
  else if(page==='shlink')content=shlink();
- else if(page==='sources')content=ratings()+'<div class="grid split"><div class="box"><h2>Площадки и сайты</h2>'+bars(win.src,win.current[0],20)+'</div><div class="box"><h2>Устройства и ОС</h2>'+bars(win.devices,win.current[0],8)+'</div></div>';
- else content=utm();
+ else if(page==='sources')content=networks()+ratings()+'<div class="grid split"><div class="box"><h2>Площадки и сайты</h2>'+bars(win.src,win.current[0],20)+'</div><div class="box"><h2>Устройства и ОС</h2>'+bars(win.devices,win.current[0],8)+'</div></div>';
+ else content=networks()+utm();
  function utm(){return '<section class="box"><h2>Переходы по UTM</h2><p class="sub">До 100 сочетаний меток по просмотрам статей. QR и ссылки различаются по utm_content.</p><div class="scroll"><table><thead><tr><th>Источник</th><th>Формат</th><th>Кампания</th><th>Размещение</th><th>Просмотры</th></tr></thead><tbody>'+win.tags.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(!win.tags.length?'<div class="empty">Переходов с UTM пока нет</div>':'')+'</section>';
  }
  el('content').innerHTML=content;
+ if(el('link-search'))el('link-search').oninput=e=>{for(const r of el('codes').rows)r.hidden=!r.cells[0].textContent.toLowerCase().includes(e.target.value.toLowerCase())};
  if(el('rank'))fill();
  if(el('query')){el('query').oninput=fill;el('sort').onchange=fill}
  if(el('all'))el('all').onclick=()=>go('articles');

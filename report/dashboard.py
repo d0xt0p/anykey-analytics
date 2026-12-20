@@ -61,7 +61,7 @@ def collect(folder,now,cache,exclude=''):
                     continue
                 earliest=min(earliest,t)
                 age=now-t
-                if age<0 or age>=60*DAY or code!='200' or method!='GET':continue
+                if age<0 or age>=63*DAY or code!='200' or method!='GET':continue
                 path,_,q=uri.partition('?')
                 key=(date,ip,path)
                 owner=owners[key]>0
@@ -102,7 +102,7 @@ def collect(folder,now,cache,exclude=''):
     except (OSError,ValueError):titles={}
     def label(t):return dt.datetime.fromtimestamp(t,ZONE).strftime('%d.%m %H:%M')
     result=dict(site=SITE,updated=label(now),offset=ZONE.tzname(None),oldest=label(earliest),bad=unmatched,filter=bool(networks),titles=len(titles),windows={})
-    result.update(now=now,first=max(earliest,now-60*DAY),shift=int(ZONE.utcoffset(None).total_seconds()),rows=rows,ignored=ignored,
+    result.update(now=now,first=max(earliest,now-63*DAY),shift=int(ZONE.utcoffset(None).total_seconds()),rows=rows,ignored=ignored,
                   posts=[[titles.get(path) or path.split('/')[-1].replace('-',' ').capitalize(),'https://'+SITE+quote(path,safe='/')+'/'] for path in posts])
     for d,(a,b) in buckets.items():
         def stats(x):
@@ -135,8 +135,8 @@ if __name__=='__main__':
             data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
             from bridge import summary,save
             save(Path('/weekly/latest.json'),summary(data))
-            try:data['shlink']=json.loads(Path('/links/stats.json').read_text())
-            except (OSError,ValueError):pass
+            from metrics import publish22
+            publish22(data,cache,Path('/reports'),Path('/weekly'),Path('/links/stats.json'))
             publish(data,Path('/reports'))
             print('Dashboard OK',data['updated'],'titles',data['titles'],'unmatched',data['bad'],flush=True)
         except Exception as e:print('Dashboard error',type(e).__name__,str(e)[:160],flush=True)

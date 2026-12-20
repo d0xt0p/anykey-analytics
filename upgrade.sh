@@ -5,33 +5,43 @@ src=$PWD
 dst=${1:-/apps/anykey-analytics}
 cd "$dst"
 dst=$PWD
-[[ $src != "$dst" && -f .env && -f compose.yaml && -f nginx.conf && -f report/dashboard.py ]]
+[[ $src != "$dst" && -f .env && -f compose.yaml && -f nginx.conf && -f report/dashboard.py && -f report/bridge.py ]]
 docker compose config -q
 backup=$(mktemp -d "$dst/../anykey-backup-XXXXXXXX")
 cp -a compose.yaml nginx.conf report "$backup/"
+for file in owner.sh integrations.py; do if [[ -f $file ]]; then cp -a "$file" "$backup/"; fi; done
 echo "Backup: $backup"
 cat > "$backup/rollback.sh" <<'BODY'
 #!/bin/bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$(cat "$here/target")"
-docker compose rm -sf bridge || true
+docker compose stop bridge dashboard
 cp -a "$here/compose.yaml" "$here/nginx.conf" .
 cp -a "$here/report/." report/
-docker compose up -d --build --force-recreate titles dashboard web
+for file in owner.sh integrations.py; do if [[ -f $here/$file ]]; then cp -a "$here/$file" .; fi; done
+docker compose up -d --build --force-recreate titles dashboard bridge web
 BODY
 printf '%s\n' "$dst" > "$backup/target"
 echo "Rollback: bash $backup/rollback.sh"
+restore_on_error(){
+  trap - ERR
+  echo "Ошибка обновления, восстанавливаю 2.1"
+  bash "$backup/rollback.sh"
+  exit 1
+}
+trap restore_on_error ERR
 mkdir -p .keys
 chmod 700 .keys
-cp "$src"/{integrations.py,owner.sh,INSTALL-2.1.md} .
+cp "$src"/{integrations.py,owner.sh,INSTALL-2.2.md,verify22.sh} .
 cp "$src"/{compose.yaml,nginx.conf} .
-cp "$src"/report/{report.py,bridge.py,any.webp,titles.py,dashboard.py,dashboard.html,Dockerfile} report/
+cp "$src"/report/{report.py,bot.py,metrics.py,bridge.py,any.webp,titles.py,dashboard.py,dashboard.html,Dockerfile} report/
 docker compose config -q
 docker compose build dashboard titles bridge
 port=$(sed -n 's/^REPORT_PORT=//p' .env)
 port=${port:-17890}
-docker compose up -d titles bridge
+docker compose up -d titles
+docker compose stop bridge
 started=$(date +%s)
 docker compose up -d --no-deps --force-recreate dashboard
 fresh() {
@@ -41,10 +51,12 @@ for n in {1..120}; do
   if fresh; then break; fi
   sleep 2
 done
-fresh || { docker compose logs --tail=20 dashboard titles; exit 1; }
-docker compose up -d --no-deps --force-recreate web
+fresh || { docker compose logs --tail=20 dashboard titles; restore_on_error; }
+docker compose up -d --no-deps --force-recreate web bridge
 docker compose ps
 docker compose logs --tail=6 dashboard titles bridge
-for path in / /articles.html /technical/; do
+for path in / /articles.html /technical/ /api/v1/summary.json; do
     curl -fsS --retry 5 --retry-connrefused --retry-delay 1 -o /dev/null -w "$path HTTP %{http_code}\n" "http://127.0.0.1:$port$path"
 done
+curl -fsS "http://127.0.0.1:$port/api/v1/summary.json" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]==1 and sum(r[1] for r in d["rows"])==d["totals"][0]; print("Publisher OK",d["period"],d["totals"])'
+trap - ERR
