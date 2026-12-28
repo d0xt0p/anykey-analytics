@@ -8,3 +8,7 @@ __pycache__/
 *.key
 
 .keys/
+
+/geo/
+*.mmdb
+!report/dashboard.html

@@ -54,6 +54,7 @@ services:
         bind:
           create_host_path: false
       - reports:/reports
+      - ./geo:/geo:ro
       - titles:/cache:ro
       - weekly:/weekly
       - links:/links:ro
