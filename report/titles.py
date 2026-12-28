@@ -17,7 +17,7 @@ def fetch(site,open_url=urlopen):
     result={}
     for page in range(1,101):
         url=f'https://{site}/wp-json/wp/v2/posts?per_page=100&page={page}&_fields=link,title&orderby=id&order=asc'
-        with open_url(Request(url,headers={'User-Agent':'AnyKey-Analytics/2.0'}),timeout=15) as res:
+        with open_url(Request(url,headers={'User-Agent':'AnyKey-Analytics/2.3.0'}),timeout=15) as res:
             posts=json.load(res)
             pages=int(res.headers.get('X-WP-TotalPages',0))
         if not isinstance(posts,list): raise ValueError('Not a post list')

@@ -1,0 +1,23 @@
+name: Render demo pages
+on:
+  push:
+    branches: [release/analytics-2.3.0]
+    paths: [docs/demo.py]
+permissions:
+  contents: write
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 docs/demo.py /tmp/render
+          for page in overview quality; do
+            google-chrome --headless --disable-gpu --virtual-time-budget=3000 --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/docs/$page-2.3.png" --dump-dom file:///tmp/render/$page.html > /tmp/$page.dom
+          done
+          grep -q '<td[^>]*>.*Demo Network\|<summary[^>]*>.*Demo Network' /tmp/quality.dom
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/*-2.3.png
+          git commit -m 'Render overview and traffic quality with synthetic data'
+          git push origin HEAD:release/analytics-2.3.0

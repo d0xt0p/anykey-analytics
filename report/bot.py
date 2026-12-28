@@ -57,7 +57,7 @@ def render(data,key):
             rows.append(f"{total} / {real if real is not None else '—'} · {esc(sh['titles'].get(k,k)[:90])}")
         return '\n'.join(rows)
     title={'today':'Сегодня','seven':'Последние 7 дней','week':'Итоги недели','month':'Итоги месяца'}.get(key,'Последние 7 дней')
-    out=[f'📊 <b>{esc(SITE)} · {title}</b>', dates(s)]
+    out=[f'📊 <b>{esc(SITE)} · {title}</b>', dates(s),'Вероятные читатели']
     if not s['complete']:out.append('⚠ Доступна только часть периода')
     if key=='top':out+=top(s)
     elif key=='sources':out+=sources(s)
@@ -109,7 +109,7 @@ def call(cfg,method,body):
         boundary=os.urandom(18).hex()
         data=(f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{cfg["chat"]}\r\n'
               f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="views.png"\r\nContent-Type: image/png\r\n\r\n').encode()+body+f'\r\n--{boundary}--\r\n'.encode()
-        req=Request(url,data=data,headers={'Content-Type':'multipart/form-data; boundary='+boundary})
+        req=Request(url,data=data,headers={'User-Agent':'AnyKey-Analytics/2.3.0','Content-Type':'multipart/form-data; boundary='+boundary})
         with build_opener(NoRedirect).open(req,timeout=25) as res:reply=json.load(res)
     if not reply.get('ok'):raise ValueError('Bot API')
     return reply['result']

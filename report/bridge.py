@@ -1,5 +1,6 @@
 """Network worker. It sees weekly totals but has no access to the access logs."""
 import datetime as dt
+from quality import fingerprint
 import json
 import os
 import re
@@ -38,12 +39,14 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 
 def request(url,headers,body=None):
+    headers={'User-Agent':'AnyKey-Analytics/2.3.0',**headers}
     req=Request(url,data=None if body is None else json.dumps(body).encode(),headers=headers)
     with build_opener(NoRedirect).open(req,timeout=20) as res:
         return json.loads(res.read(8000000))
 
 def links(host,key,fetch=request):
     if not re.fullmatch(r'[a-z0-9.-]+',host):raise ValueError('host')
+    created={}
     entries={}
     paths={}
     for page in range(1,101):
@@ -56,14 +59,27 @@ def links(host,key,fetch=request):
                 path=unquote(dest.path).rstrip('/')
                 if dest.hostname in (SITE,'www.'+SITE) and re.fullmatch(r'/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+',path):
                     paths[item['shortCode']]=path
+                    date=dt.datetime.fromisoformat(str(item.get('dateCreated','')).replace('Z','+00:00'))
+                    if date.tzinfo and dest.query and dest.scheme in ('http','https'):
+                        created[item['shortCode']]=fingerprint(dest.hostname,dest.path+'?'+dest.query,date.timestamp())
             except ValueError:pass
             v=item.get('visitsSummary') or {}
             total=v.get('total',item.get('visitsCount'))
             entries[item['shortCode']]=[int(total),int(v['nonBots']) if 'nonBots' in v else None]
         if page>=int(obj['pagination']['pagesCount']):break
     else:raise ValueError('Too many pages')
-    return dict(updated=int(time.time()),paths=paths,items=sorted([[k,*v] for k,v in entries.items()],key=lambda a:-a[1]))
+    return dict(updated=int(time.time()),index_site=SITE,created=list(created.values()),paths=paths,items=sorted([[k,*v] for k,v in entries.items()],key=lambda a:-a[1]))
 
+
+def bootstrap():
+    if not (KEYS/'shlink.json').is_file():return
+    try:
+        cfg=json.loads((KEYS/'shlink.json').read_text())
+        stats=links(cfg['host'],cfg['key'])
+        save(STATE/'stats.json',stats)
+        print('Shlink index',len(stats['created']))
+    except Exception as exc:
+        print('Shlink index unavailable',type(exc).__name__)
 
 if __name__=='__main__':
     from bot import main

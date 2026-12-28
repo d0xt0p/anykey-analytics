@@ -77,6 +77,9 @@ def enrich(data,titles,links):
         if path in titles:labels[code]=titles[path]
     data['shlink']={k:links[k] for k in ('items','updated')}
     data['shlink']['titles']=labels
+    from urllib.parse import unquote,urlsplit
+    urls={unquote(urlsplit(url).path).rstrip('/'):url for _,url in data['posts']}
+    data['shlink']['articles']={k:urls[v] for k,v in links.get('paths',{}).items() if v in urls}
 
 def publish22(data,cache,out,weekly,links):
     from bridge import save
@@ -84,7 +87,8 @@ def publish22(data,cache,out,weekly,links):
     except (OSError,ValueError):titles={}
     try:enrich(data,titles,json.loads(links.read_text()))
     except (OSError,ValueError,KeyError):pass
-    bot=snapshot(data)
+    from insights import readers
+    bot=snapshot(readers(data))
     if 'shlink' in data:bot['shlink']=data['shlink']
     save(weekly/'bot.json',bot)
     save(out/'summary-v1.json',publisher(data),mode=0o644)

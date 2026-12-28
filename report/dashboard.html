@@ -15,18 +15,73 @@ button.post{white-space:normal;text-align:left;padding:3px;overflow-wrap:anywher
 #dates{margin:0 0 16px;align-items:center}#dates:not([hidden]){display:flex;flex-wrap:wrap;gap:8px}
 .period{flex-wrap:wrap}.grid>section{margin:0}.tools{align-items:center}#theme{font-size:13px}header .tools{width:auto}
 @media(max-width:1180px){nav{order:3;width:100%}}@media(max-width:600px){.period button{font-size:12px;padding:8px 5px}header .tools>*{font-size:12px;padding:6px}.brand{gap:6px}.brand img{width:34px;height:34px}}
+.trail{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.trail summary{cursor:pointer}.trail li{margin:8px 0}.bar span{overflow-wrap:anywhere;min-width:0}.bar b{white-space:nowrap}nav{overflow-x:auto;max-width:100%}nav button{white-space:nowrap;flex-shrink:0}
+@media(max-width:1250px){header .wrap{flex-wrap:wrap}nav{order:3;width:100%}}
+#segments:not([hidden]){display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 18px}
+#segments button{border:1px solid var(--line);padding:10px 14px;border-radius:12px}
+#segments button b{margin-left:7px;font-size:.95em}
+#segments button[aria-pressed=true]{color:#091422;background:var(--mint)}
+.light #segments button[aria-pressed=true]{color:white}
+.why{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+@media(max-width:600px){#segments button{font-size:12px;padding:8px;flex:auto}}
+.spark3{height:94px;display:flex;gap:4px;margin:12px 0}.spark3 span{flex:1;background:var(--line);display:flex;align-items:end;border-radius:4px}.spark3 i{width:100%;min-height:2px;background:var(--mint);border-radius:4px}.spark3 span:hover i{background:#ffbf7e}nav{overflow-x:auto;min-width:0}nav button{white-space:nowrap}header .wrap{flex-wrap:wrap}header nav{width:100%;order:3}header .wrap{padding-bottom:8px}
 </style></head>
 <body><header><div class="wrap row"><div class="brand"><img alt="Any" src="data:image/webp;base64,@@ANY@@"><div>AnyKey<span>.blog</span></div></div><nav id="nav"></nav><div class="tools"><button id="theme"></button><a class="ext" href="/technical/" target="_blank" rel="noopener">GoAccess ↗</a></div></div></header>
-<main class="wrap"><div class="row title"><div><h1 id="heading"></h1><p id="stamp" class="sub"></p></div><div class="period" id="period"></div></div><div id="dates" hidden><label>С <input type="date" id="from" required></label><label>По <input type="date" id="to" required></label><button id="apply">Применить</button><span id="error" role="alert"></span></div><div id="notice"></div><div id="content"></div>
-<footer><span id="status"></span><details><summary>Как считаются показатели</summary><p>Просмотр — GET с ответом 200 на адрес /год/месяц/день/статья/ от браузера с Mozilla/. Известные боты, исключённые адреса и тестовые UTM отфильтрованы. Служебные запросы остаются в GoAccess.</p><p>Посетитель ≈ сочетание IP и User-Agent в пределах периода. Общая сеть может объединить людей, смена устройства — разделить. В строке статьи уникальность определяется отдельно. Повтор — второе и каждое следующее открытие той же статьи тем же клиентом.</p><p>Источник каждого просмотра определяется по utm_source, затем по домену Referer. Открытия без этих данных включают переходы с неизвестным источником. Сравнение — с предыдущим интервалом той же длины. Проверяется глубина журналов, возможны пробелы между ротациями.</p></details></footer></main>
+<main class="wrap"><div class="row title"><div><h1 id="heading"></h1><p id="stamp" class="sub"></p></div><div class="period" id="period"></div></div><div id="dates" hidden><label>С <input type="date" id="from" required></label><label>По <input type="date" id="to" required></label><button id="apply">Применить</button><span id="error" role="alert"></span></div><div id="segments" role="group" aria-label="Категории трафика"></div><div id="notice"></div><div id="content"></div>
+<footer><div id="credit"></div><span id="status"></span><details><summary>Как считаются показатели</summary><p>Все запросы — GET 200 к статьям /год/месяц/день/статья/ после исключения своих и тестовых запросов. Полные технические журналы анализирует GoAccess. Категория определяется на всю доступную сессию. Одинаковый фильтр действует в обоих периодах.</p><p>Посетитель ≈ сочетание IP и User-Agent в пределах периода. Общая сеть может объединить людей, смена устройства — разделить. В строке статьи уникальность определяется отдельно. Повтор — второе и каждое следующее открытие той же статьи тем же клиентом.</p><p>Источник каждого просмотра определяется по utm_source, затем по домену Referer. Открытия без этих данных включают переходы с неизвестным источником. Сравнение — с предыдущим интервалом той же длины. Проверяется глубина журналов, возможны пробелы между ротациями.</p></details></footer></main>
 <script>
 const data=@@DATA@@;
 const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const pages={overview:'Обзор',articles:'Статьи',sources:'Источники',social:'UTM',calendar:'Календарь',shlink:'Shlink'},names={bing:'Bing',duckduckgo:'DuckDuckGo',facebook:'Facebook',twitter:'X',ok:'Одноклассники',mail:'Mail.ru',direct:'Без источника',internal:'Внутренние',youtube:'YouTube',vk:'ВКонтакте',telegram:'Telegram',dzen:'Дзен',google:'Google',yandex:'Яндекс',instagram:'Instagram',tiktok:'TikTok',Macintosh:'macOS'},colors=['#53e0c3','#8baaff','#ffbb77','#bf9cff','#65c6fb','#e586aa'];
+const pages={overview:'Обзор',articles:'Статьи',sources:'Источники',sessions:'Сессии',audit:'Без источника',social:'UTM',calendar:'Календарь',quality:'Качество трафика',robots:'Роботы',archive:'История',shlink:'Shlink'},names={bing:'Bing',duckduckgo:'DuckDuckGo',facebook:'Facebook',twitter:'X',ok:'Одноклассники',mail:'Mail.ru',direct:'Без источника',internal:'Внутренние',youtube:'YouTube',vk:'ВКонтакте',telegram:'Telegram',dzen:'Дзен',google:'Google',yandex:'Яндекс',instagram:'Instagram',tiktok:'TikTok',Macintosh:'macOS'},colors=['#53e0c3','#8baaff','#ffbb77','#bf9cff','#65c6fb','#e586aa'];
 let page=location.pathname.includes('articles')?'articles':'overview',days=7,win;
 const day=86400,local=t=>new Date((t+data.shift)*1000),iso=t=>local(t).toISOString().slice(0,10);
 function label(t){const s=local(t).toISOString();return s.slice(8,10)+'.'+s.slice(5,7)+' '+s.slice(11,16)}
 let selected=null,custom=null;
+const modes={all:'Все запросы',readers:'Вероятные читатели',suspect:'Подозрительные',robots:'Роботы',service:'Служебные'};
+const flagsText={burst:'10+ за 60 с',fast:'5 статей за 5 с',multi:'3 соцсети за 10 мин',sweep:'Обход большинства',ua:'Автоматизация',CIDR:'Сеть из списка'};
+const describe=k=>flagsText[k]||(/^AS\d+$/.test(k)?'Возможный хостинг · '+k:k);
+let mode='readers',filtered=[];
+const categories=Array(data.rows.length);
+data.traffic.groups.forEach((g,n)=>{for(const i of g)categories[i]=data.rc2.labels[n][0]});
+function switchMode(k){
+ if(!Object.hasOwn(modes,k))return;
+ mode=k;
+ filtered=mode==='all'?data.rows:data.rows.filter((_,i)=>categories[i]===mode);
+}
+switchMode(mode);
+function controls(){
+ const node=el('segments');
+ node.hidden=['quality','robots','shlink','archive'].includes(page);
+ if(node.hidden)return;
+ const counts={all:0,readers:0,suspect:0,robots:0,service:0};
+ for(let i=0;i<data.rows.length;i++){
+   const [t,p]=data.rows[i];
+   if(t>=win.start&&t<win.end&&(selected===null||p===selected)){
+     counts.all++; counts[categories[i]]++;
+   }
+ }
+ node.innerHTML=Object.entries(modes).map(([k,label])=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+label+' <b>'+fmt(counts[k])+'</b></button>').join('');
+ node.onclick=e=>{const b=e.target.closest('button[data-mode]');if(b){switchMode(b.dataset.mode);draw()}};
+}
+function evidence(){
+ const reasons=new Map(), families=new Map(), hints=new Map();
+ function add(m,k,n){m.set(k,(m.get(k)||0)+n)}
+ for(const [j,g] of data.traffic.groups.entries()){
+   const [kind,why,extra]=data.rc2.labels[j];
+   if(mode!=='all'&&kind!==mode)continue;
+   const n=g.filter(i=>data.rows[i][0]>=win.start&&data.rows[i][0]<win.end).length;
+   if(!n)continue;
+   for(const k of why)add(kind==='suspect'?reasons:families,describe(k),kind==='suspect'?1:n);
+   for(const k of extra)add(hints,describe(k),1);
+ }
+ const list=(title,m)=>'<div class="box"><h2>'+title+'</h2>'+[...m].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<div class="row why"><span>'+esc(k)+'</span><b>'+fmt(n)+'</b></div>').join('')+'</div>';
+ let html='';
+ if(families.size)html+=list('Заявленные клиенты · запросы',families);
+ if(reasons.size)html+=list('Причины проверки · сессии',reasons);
+ if(hints.size)html+=list('Дополнительные признаки · сессии',hints);
+ return (html?'<div class="grid split">'+html+'</div>':'')+'<p class="sub">Сигналы могут пересекаться. Строка User-Agent не подтверждает личность робота. ASN · '+esc(({ok:'локальная база',missing:'база не подключена',list:'локальный список',error:'ошибка базы',list_error:'ошибка списка'})[data.rc2.asn])+'</p>';
+}
+
 function tally(rows){
  const hits=new Map(), people=new Set(), sources=new Map(), devices=new Map(), tags=new Map();
  function add(m,k){m.set(k,(m.get(k)||0)+1)}
@@ -41,7 +96,7 @@ function tally(rows){
 }
 function range(){
  const [start,end]=custom||[data.now-days*day+1,data.now+1],length=end-start,prev=start-length;
- const rows=data.rows.filter(r=>r[0]>=prev&&r[0]<end&&(selected===null||r[1]===selected));
+ const rows=filtered.filter(r=>r[0]>=prev&&r[0]<end&&(selected===null||r[1]===selected));
  const now=rows.filter(r=>r[0]>=start),old=rows.filter(r=>r[0]<start);
  const a=tally(now),b=tally(old),n=length<=day?24:length<=7*day?Math.ceil(length/21600):Math.ceil(length/day);
  const step=length/n;
@@ -81,7 +136,7 @@ function shlink(){
 }
 function networks(){
  const keys=['youtube','vk','telegram','dzen','instagram','tiktok','facebook','twitter','ok','reddit','linkedin','rutube'];
- const curr=win.now,prior=data.rows.filter(r=>r[0]>=2*win.start-win.end&&r[0]<win.start);
+ const curr=win.now,prior=filtered.filter(r=>r[0]>=2*win.start-win.end&&r[0]<win.start);
  const entries=keys.map(k=>{
    const hits=curr.filter(r=>r[3]===k),before=prior.filter(r=>r[3]===k).length;
    return [k,hits.length,new Set(hits.map(r=>r[2])).size,hits.filter(r=>r[5]).length,before]
@@ -135,35 +190,216 @@ function fill(){
  el('rank').innerHTML=list.map(([title,url,v,u,p,id],i)=>'<tr><td><em>'+(i+1)+'</em><button class="post" data-article="'+id+'">'+esc(title)+'</button> <a aria-label="Открыть в блоге" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">↗</a></td><td><b>'+fmt(v)+'</b></td><td>'+fmt(u)+'</td><td>'+fmt(v-u)+'</td><td title="Ранее: '+p+'">'+delta(v,p)+'</td></tr>').join('');
  el('note').textContent=!list.length?'Нет подходящих статей':win.compare?'* В предыдущем периоде просмотров не было.':'Недостаточно истории для сравнения.';
 }
+function journey(audit){
+ const ctx=data.traffic, rows=data.rows, groupStats=[], known=new Set(), active=new Set(), unidentified=new Map();
+ const providers=new Map(),landings=new Map(),inherited=new Map(),origins=new Map(), transitions=new Map(), places=new Map(), devices=new Map(), articles=new Map(), history=new Map(), raw=new Map();
+ const inc=(m,k)=>m.set(k,(m.get(k)||0)+1), sorted=m=>[...m].sort((a,b)=>b[1]-a[1]);
+ const direct=r=>r[3]==='direct'&&!r[5], title=i=>data.posts[i][0];
+ let count=0,carry=0,missing=0,inside=0,flagged=0,missingFlagged=0,late=0;
+ for(const [num,g] of ctx.groups.entries()){
+   const [kind,flags,hints]=data.rc2.labels[num];
+   if(mode!=='all'&&kind!==mode)continue;
+   const ids=g.filter(i=>rows[i][0]>=win.start&&rows[i][0]<win.end);
+   const first=rows[g[0]],user=first[2];
+   if(g.some(i=>rows[i][0]<win.start&&rows[i][0]>=win.start-30*day))known.add(user);
+   if(!ids.length)continue;
+   active.add(user);
+   const nav=ctx.paths?.[g[0]]||[],landing=nav[0]?.[0]===0?nav[0]:null;
+   if((landing?landing[1]:first[0])<win.start)carry++;
+   const origin=landing?landing[3]:first[3];
+   inc(providers,ctx.isp?.[user]||'Нет данных');inc(landings,landing?landing[2]:'Статья');
+   add3(inherited,origin,ids.length);
+   inc(origins,origin);
+   const why=kind==='suspect'?flags.map(describe).join(' · '):'';
+   const extra=[...(kind==='suspect'?[]:flags),...hints].map(describe).join(' · ');
+   if(why)flagged++;
+   let lost=0;
+   ids.forEach((i,j)=>{
+     const r=rows[i];count++;
+     if(r[3]==='internal'&&!r[5])inside++;
+     inc(places,ctx.countries[user]||'Нет данных');
+     if(j&&rows[ids[j-1]][1]!==r[1])inc(transitions,JSON.stringify([rows[ids[j-1]][1],r[1]]));
+     if(direct(r)){
+       missing++;lost++;inc(devices,r[4]);inc(articles,title(r[1]));inc(unidentified,user);
+       inc(raw,ctx.reasons?.[i]||'Нет Referer');
+       if(why)missingFlagged++;
+       if(i!==g[0]){late++;inc(history,origin)}
+
+     }
+   });
+   groupStats.push({nav,base:g.indexOf(ids[0]),start:rows[ids[0]][0],ids,origin,lost,why,extra,device:first[4]});
+ }
+ const back=[...active].filter(k=>known.has(k)).length, total=groupStats.length;
+ const cards=arr=>'<div class="cards">'+arr.map(([k,n,sub],i)=>'<div class="box card" style="--accent:'+colors[i]+'"><div>'+k+'</div><div class="big">'+fmt(n)+'</div><small>'+sub+'</small></div>').join('')+'</div>';
+ const panel=(name,m,n)=>'<section class="box"><h2>'+name+'</h2>'+bars(sorted(m),n,10)+'</section>';
+ const grid=(a,b)=>'<div class="grid split">'+a+b+'</div>';
+ const note=t=>'<p class="sub">'+t+'</p>';
+ const trace=(arr,name)=>'<section class="box"><h2>'+name+'</h2>'+note('До 20 сессий по числу просмотров за период. Время первого показанного открытия. Порядок в одну секунду приблизительный.')+
+   (arr.length?arr.slice(0,20).map(x=>'<details class="trail"><summary>'+esc(label(x.start))+' · '+esc(x.device)+' · '+esc(Object.hasOwn(names,x.origin)?names[x.origin]:x.origin)+' · '+x.ids.length+' просм. · без источника '+x.lost+' <strong class="down">'+esc(x.why)+'</strong> <small>'+esc(x.extra)+'</small></summary><ol>'+
+    routes3(x)+'</ol></details>').join(''):note('Нет подходящих сессий.'))+'</section>';
+ groupStats.sort((a,b)=>b.ids.length-a.ids.length||b.start-a.start);
+ if(audit){
+   const top=[...unidentified.values()].sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+   const topClients=[...unidentified].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n],j)=>{
+     const hits=win.now.filter(r=>r[2]===id&&direct(r)).sort((a,b)=>a[0]-b[0]);
+     const visits=groupStats.filter(x=>x.lost&&rows[x.ids[0]][2]===id);
+     let left=0,peak=0;
+     hits.forEach(([t],i)=>{while(t-hits[left][0]>60)left++;peak=Math.max(peak,i-left+1)});
+     return '<tr><td>'+ (j+1)+' · '+esc(hits[0][4])+'</td><td>'+n+'</td><td>'+visits.length+'</td><td>'+new Set(hits.map(r=>r[1])).size+'</td><td>'+peak+'</td><td>'+visits.filter(x=>x.why).length+'</td></tr>';
+   }).join('');
+   const clients='<section class="box"><h2>Кто чаще открывает статьи без источника</h2>'+note('До 10 сочетаний IP и User-Agent. Номер обозначает место в этом отчёте. Пик — максимум открытий без источника за 60 секунд. Последний столбец показывает число отмеченных сессий.')+'<div class="scroll"><table><thead><tr><th>Место · ОС</th><th>Просмотры</th><th>Сессии</th><th>Статьи</th><th>Пик</th><th>Проверить</th></tr></thead><tbody>'+topClients+'</tbody></table></div></section>';
+   return rank3('Источник с учётом навигации · сессии',origins)+cards([['Без источника',missing,'просмотров из '+count],['На входе',missing-late,'первое открытие статьи'],['Внутри сессии',late,'исходная метка сохранена'],['Посетители ≈',unidentified.size,'у двух самых активных · '+top]])+
+   note('Нет utm_source и домена Referer. Это могут быть закладки, приложения или автоматические запросы. Прошлый источник даёт контекст, но не доказывает причину перехода.')+
+   grid(panel('Почему нет источника',raw,missing),panel('Источник входа у продолжений',history,late))+
+   clients+grid(panel('Статьи без источника',articles,missing),panel('Устройства',devices,missing))+
+   note('Совпадений с признаками автоматизации в таких сессиях · '+missingFlagged+' из '+missing+' просмотров. Они сохранены в отчёте.')+
+   trace(groupStats.filter(x=>x.lost).sort((a,b)=>b.lost-a.lost),'Цепочки без источника');
+ }
+ const grouped=new Map();
+ for(const [k,n] of transitions){
+   const key=JSON.parse(k).map(title).join(' → ');
+   grouped.set(key,(grouped.get(key)||0)+n);
+ }
+ const links=grouped;
+ const geo=ctx.geo==='ok'?'<div>'+panel('Страны по IP · просмотры',places,count)+note('Приблизительно по адресу выхода в интернет. <a href="https://db-ip.com/" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>')+'</div>':'<section class="box"><h2>География</h2>'+note(ctx.geo==='missing'?'Для определения стран положите локальную базу в geo/country.mmdb.':'Ошибка чтения geo/country.mmdb. Проверьте формат и права.')+'</section>';
+ return cards([['Сессии',total,'начаты раньше · '+carry],['Глубина',total?+(count/total).toFixed(2):0,'просмотров на сессию'],['Новые ≈',active.size-back,'не встречались за 30 дней'],['Вернувшиеся ≈',back,'были за 30 дней до периода']])+
+ note('Сессия объединяет просмотры статей с паузой до 30 минут. Учитываем сессии, пересекающие период, а глубину считаем только внутри периода. Внутренних просмотров · '+inside+'. Источник входа задаёт первая видимая страница сессии, в том числе главная, рубрика или архив. Статистика запросов сохраняет исходные метки.')+
+ note('IP и User-Agent дают приблизительную оценку. Общая сеть может объединить людей, смена устройства — разделить. '+(data.first>win.start-30*day?'История короче 30 дней. Число новых может быть завышено.':'Доступна история за 30 дней, возможны пробелы.'))+
+ grid(panel('Источники входа · сессии',origins,total),geo)+
+ grid(rank3('Первая страница · сессии',landings),rank3('Просмотры по источнику входа',inherited))+
+ rank3('Сети и провайдеры · сессии',providers)+
+ grid(rank3('Последовательные открытия разных статей',links),'<section class="box"><h2>Проверить вручную</h2><div class="big">'+flagged+'</div>'+note('Подозрительные сессии в выбранной категории. Срабатывание по скорости, меткам или программному клиенту не доказывает автоматизацию.')+'</section>')+
+ trace(groupStats.filter(x=>x.why),'Подозрительная активность')+trace(groupStats,'Порядок открытия статей');
+}
+
+const panel3=(title,body)=>'<section class="box"><h2>'+esc(title)+'</h2>'+body+'</section>';
+const note3=text=>'<p class="sub">'+esc(text)+'</p>';
+const ordered=m=>[...m].sort((a,b)=>b[1]-a[1]);
+const add3=(m,k,n=1)=>m.set(k,(m.get(k)||0)+n);
+const rank3=(name,m)=>panel3(name,bars(ordered(m),[...m.values()].reduce((a,b)=>a+b,0),12));
+function quality4(){
+ const networks=new Map(), types=new Map(), totals=new Map(),within=t=>t>=win.start&&t<win.end;
+ for(const [t,c,k] of data.evidence)if(within(t))add3(types,k);
+ for(const [j,g] of data.traffic.groups.entries()){
+  const kind=data.rc2.labels[j][0],list=g.map(i=>data.rows[i]).filter(r=>within(r[0]));
+  if(!list.length)continue;
+  add3(totals,kind,list.length);
+  if(kind!=='readers')continue;
+  const first=data.rows[g[0]],isp=data.traffic.isp?.[first[2]];
+  if(!isp)continue;
+  const nav=data.traffic.paths?.[g[0]]?.[0],source=nav?.[0]===0?nav[3]:first[3];
+  if(!networks.has(isp))networks.set(isp,{times:[],sources:new Map(),devices:new Map(),posts:new Set(),single:0});
+  const a=networks.get(isp);
+  a.times.push(list[0][0]);add3(a.sources,source);add3(a.devices,list[0][4]);
+  if(list.length===1)a.single++;
+  list.forEach(r=>a.posts.add(r[1]));
+ }
+ const info=m=>ordered(m).map(([k,n])=>esc(k)+' · '+n).join(', ');
+ const table=[...networks].sort((a,b)=>b[1].times.length-a[1].times.length).slice(0,50).map(([name,a])=>{
+  let left=0,peak=0,when;
+  a.times.sort((a,b)=>a-b).forEach((t,j)=>{
+   while(t-a.times[left]>60)left++;
+   if(j-left+1>peak){peak=j-left+1;when=a.times[left]}
+  });
+  return '<tr><td><details><summary>'+esc(name)+'</summary>'+note3('Начало пика · '+label(when))+'<div>'+info(a.sources)+'</div><div>'+info(a.devices)+'</div></details></td><td>'+a.times.length+'</td><td>'+(a.sources.get('direct')||0)+'</td><td>'+a.single+'</td><td>'+a.posts.size+'</td><td><b class="'+(peak>=10?'down':'')+'">'+peak+'</b></td></tr>';
+ }).join('');
+ const both=types.get('both')||0,exact=types.get('exact_only')||0,batch=types.get('batch_only')||0;
+ return '<div class="grid split">'+rank3('Все запросы к статьям',new Map([...totals].map(([k,v])=>[modes[k],v])))+
+ panel3('Проверки Shlink · '+(both+exact+batch),note3(data.index_updated?'Данные Shlink от '+label(data.index_updated):'Нет индекса создания ссылок')+
+ '<p>Адрес и секунда создания · <b>'+(both+exact)+'</b></p><p>Из них вне серий · <b>'+exact+'</b></p><p>Только серия запросов · <b>'+batch+'</b></p>')+'</div>'+
+ panel3('Сети вероятных читателей',note3('Пик — максимум первых открытий сессий в интервале 60 секунд. Раскройте сеть для просмотра источников и устройств. Подсветка от 10 событий не влияет на фильтрацию.')+
+ '<div style="overflow:auto"><table style="min-width:670px"><thead><tr><th>Сеть</th><th>Сессии</th><th>Без источника</th><th>Одиночные</th><th>Статьи</th><th>Пик</th></tr></thead><tbody>'+table+'</tbody></table></div>'+(table?'':note3('Нет данных ASN за период.')));
+}
+
+function technical31(){
+ const counts=new Map();
+ for(const [t,name,method,code] of data.technical||[]){
+   if(t<win.start||t>=win.end)continue;
+   if(mode==='service'&&!name.startsWith('service.'))continue;
+   add3(counts,name+' · '+method+' '+code);
+ }
+ return rank3('Технический аудит · запросы',counts)+note3('Включает HEAD и обращения Analytics к API. В просмотрах статей учитываются только GET 200 статей. Не суммируйте этот блок с карточками. candidate.shlink — нет совпадения по времени создания или серии. Фильтр Shlink '+(data.shlink_filter?'включён.':'отключён.'));
+}
+function automation(){
+ const bins=win.chart.map(()=>[0,0]);let total=0,bots=0;
+ data.rows.forEach(([t],i)=>{
+  if(t<win.start||t>=win.end)return;
+  const a=bins[Math.min(bins.length-1,Math.floor((t-win.start)/win.step))];
+  total++;a[0]++;
+  if(categories[i]==='robots'){a[1]++;bots++}
+ });
+ const pct=(n,d)=>d?fmt(+(100*n/d).toFixed(1))+'%':'—';
+ return panel3('Доля автоматизированного трафика · '+pct(bots,total),
+ note3('Роботы по User-Agent · '+bots+' из '+total+' запросов всех категорий. Подозрительные и служебные в числитель не входят.')+
+ '<div class="spark3">'+bins.map(([n,v],i)=>'<span tabindex="0" aria-label="'+win.labels[i]+' · '+pct(v,n)+'" title="'+win.labels[i]+' · '+v+' / '+n+' · '+pct(v,n)+'"><i style="height:'+(n?v/n*100:0)+'%;opacity:'+(n?1:0)+'"></i></span>').join('')+'</div><div class="row sub"><span>'+win.labels[0]+'</span><span>'+label(win.end-1)+'</span></div>');
+}
+function robots3(){
+ const products=new Map(),types=new Map(),hits=new Map(),sessions=new Map();
+ data.traffic.groups.forEach((g,j)=>{
+  const [kind,why]=data.rc2.labels[j];if(kind!=='robots')return;
+  const ids=g.filter(i=>data.rows[i][0]>=win.start&&data.rows[i][0]<win.end);
+  if(!ids.length)return;
+  const key=why[0],family=key.split(' · ')[0];
+  add3(types,({Search:'Поиск',AI:'ИИ',Preview:'Предпросмотр',SEO:'SEO',Archive:'Архивы'})[family]||'Другие',ids.length);
+  add3(products,key,ids.length);add3(sessions,key);
+  ids.forEach(i=>add3(hits,data.posts[data.rows[i][1]][0]));
+ });
+ return note3('Роботы по заявленному User-Agent. Принадлежность клиенту не проверяется.')+
+ '<div class="grid split">'+rank3('Семейства · запросы',types)+rank3('Статьи · запросы',hits)+'</div>'+
+ panel3('Клиенты','<table><thead><tr><th>Название</th><th>Запросы</th><th>Сессии</th></tr></thead><tbody>'+ordered(products).map(([k,n])=>'<tr><td>'+esc(k)+'</td><td>'+n+'</td><td>'+sessions.get(k)+'</td></tr>').join('')+'</tbody></table>');
+}
+function archive3(){
+ const h=data.archive;
+ return note3('Вероятные читатели · полные календарные дни по местному времени. Сравнение доступно при заполнении обоих периодов. Пробелы внутри журналов возможны.')+
+ '<div class="grid split">'+[90,365].map(n=>{
+ const {current:a,previous:b,change_pct:p}=h.periods[n];
+ return panel3(n+' дней · '+(p===null?'нет сравнения':(p>0?'+':'')+fmt(p)+'%'),
+ [a,b].map(x=>'<div class="row"><small>'+x.start+' — '+x.end+'</small><b>'+(x.views===null?'—':fmt(x.views))+'</b></div>'+note3('Просмотры за доступные дни · '+x.coverage+' из '+n)).join(''));
+ }).join('')+'</div>'+panel3('История по дням','<div style="overflow:auto;max-height:28rem"><table><thead><tr><th>Дата</th><th>Просмотры</th><th>Клиенты ≈</th><th>Подозрительные</th><th>Роботы</th><th>Служебные</th></tr></thead><tbody>'+Object.entries(h.days).reverse().map(([k,[v,s,r,t,u]])=>'<tr><td>'+esc(k)+'</td>'+[v,u,s,r,t].map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
+}
+function routes3(x){
+ const seq=x.ids.map((i,j)=>[data.rows[i][0],data.posts[data.rows[i][1]][0],data.rows[i][3],2*(x.base+j)+1]);
+ for(const [pos,t,name,src] of x.nav)if(t>=win.start&&t<win.end)seq.push([t,name,src,2*pos]);
+ return seq.sort((a,b)=>a[3]-b[3]).map(([t,name,src])=>'<li>'+esc(label(t))+' · '+esc(name)+' <small>'+esc(src)+'</small></li>').join('');
+}
+
 function draw(){
- win=range();
- el('period').style.display=page==='shlink'?'none':'';
- if(page==='shlink')el('dates').hidden=true;
+ win=range();controls();
+ el('credit').innerHTML=data.rc2.asn==='ok'||data.traffic.geo==='ok'?'<a href="https://db-ip.com/" rel="noopener" target="_blank">IP Geolocation by DB-IP</a> · CC BY 4.0':'';
+ el('period').style.display=['shlink','archive'].includes(page)?'none':'';
+ if(['shlink','archive'].includes(page))el('dates').hidden=true;
  el('status').hidden=page==='shlink';
  el('nav').innerHTML=Object.entries(pages).map(([k,v])=>'<button data-page="'+k+'" aria-pressed="'+(page===k)+'">'+v+'</button>').join('');
  el('period').innerHTML=[1,7,30].map((d,i)=>'<button data-days="'+d+'" aria-pressed="'+(d===days)+'">'+['24 часа','7 дней','30 дней'][i]+'</button>').join('')+'<button data-days="custom" aria-pressed="'+!!custom+'">Даты</button>';
- el('heading').textContent=page==='overview'?'Читатели блога':pages[page];
- el('stamp').textContent=page==='shlink'?'Все даты · данные Shlink':win.since+' — '+label(win.end-1)+' · '+data.offset;
- el('notice').innerHTML=page==='shlink'||win.compare?'':'<div class="notice">'+(!win.complete?'Доступна только часть периода. ':'')+'Журналы с '+data.oldest+'. Сравнение появится, когда накопится достаточно данных.</div>';
+ el('heading').textContent=page==='overview'?(mode==='readers'?'Читатели блога':modes[mode]):pages[page];
+ el('stamp').textContent=page==='archive'?'До 730 завершённых дней':page==='shlink'?'Все даты · данные Shlink':win.since+' — '+label(win.end-1)+' · '+data.offset;
+ el('notice').innerHTML=['shlink','archive'].includes(page)||win.compare?'':'<div class="notice">'+(!win.complete?'Доступна только часть периода. ':'')+'Журналы с '+data.oldest+'. Сравнение появится, когда накопится достаточно данных.</div>';
  el('status').textContent='Обновлено '+data.updated+' · Исключено тестовых и своих запросов: '+win.excluded+' (cookie: '+win.owner+') · IP-фильтр '+(data.filter?'включён':'выключен')+' · '+(data.titles?'Названий из WordPress: '+data.titles:'Названия из адресов, кеш WordPress пуст')+' · Нераспознанных строк: '+data.bad;
  let content='';
  if(page==='overview'||page==='detail'){
  const detail=page==='detail';
  if(detail){
   win.current[3]=win.now.filter(r=>r[5]).length;
-  win.previous[3]=data.rows.filter(r=>r[1]===selected&&r[5]&&r[0]<win.start&&r[0]>=2*win.start-win.end).length;
+  win.previous[3]=filtered.filter(r=>r[1]===selected&&r[5]&&r[0]<win.start&&r[0]>=2*win.start-win.end).length;
  }
  if(detail)el('heading').textContent=data.posts[selected][0];
- content='<div class="cards">'+['Просмотры статей','Посетители ≈','Повторные открытия',detail?'С UTM':'Статьи с просмотрами'].map((label,i)=>'<div class="box card" style="--accent:'+colors[i]+'"><div>'+label+'</div><div class="big">'+fmt(win.current[i])+'</div><small>'+delta(win.current[i],win.previous[i])+(win.compare?'　ранее '+fmt(win.previous[i]):'　нет сравнения')+'</small></div>').join('')+'</div>';
+ content='<div class="cards">'+[mode==='readers'?'Просмотры статей':'Запросы к статьям',mode==='readers'?'Посетители ≈':'Клиенты ≈','Повторные открытия',detail?'С UTM':'Статьи с просмотрами'].map((label,i)=>'<div class="box card" style="--accent:'+colors[i]+'"><div>'+label+'</div><div class="big">'+fmt(win.current[i])+'</div><small>'+delta(win.current[i],win.previous[i])+(win.compare?'　ранее '+fmt(win.previous[i]):'　нет сравнения')+'</small></div>').join('')+'</div>';
  content+='<div class="grid"><div class="box"><div class="row"><h2>Динамика просмотров</h2><div class="legend"><span><i class="dot" style="background:var(--mint)"></i>Сейчас</span>'+(win.compare?'<span><i class="dot" style="background:var(--blue)"></i>Ранее</span>':'')+'</div></div><svg id="chart" role="img" aria-label="Просмотры по интервалам"></svg><div class="hint" id="tip">Шаг графика — '+(win.step<3600?'≈ '+Math.round(win.step/60)+' мин':(win.step/3600).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ч')+(win.compare?' · Сравнение с '+win.prevSince+' по '+win.since:'')+'</div></div><div class="box"><h2>Источники просмотров</h2>'+bars(win.src,win.current[0],5)+'</div></div>'+(detail?'<div class="box"><h2>Устройства</h2>'+bars(win.devices,win.current[0],8)+'</div><br>'+heat()+utm():table(false));
+ if(!detail)content+=automation();
  if(detail)content='<div class="row"><button id="all">← Все статьи</button><a target="_blank" rel="noopener noreferrer" href="'+esc(data.posts[selected][1])+'">Читать в блоге ↗</a></div><br>'+content;
  }else if(page==='articles')content=table(true);
+ else if(page==='sessions'||page==='audit')content=journey(page==='audit');
+ else if(page==='quality')content=quality4();
+ else if(page==='robots')content=robots3();
+ else if(page==='archive')content=archive3();
  else if(page==='calendar')content=heat();
  else if(page==='shlink')content=shlink();
  else if(page==='sources')content=networks()+ratings()+'<div class="grid split"><div class="box"><h2>Площадки и сайты</h2>'+bars(win.src,win.current[0],20)+'</div><div class="box"><h2>Устройства и ОС</h2>'+bars(win.devices,win.current[0],8)+'</div></div>';
  else content=networks()+utm();
  function utm(){return '<section class="box"><h2>Переходы по UTM</h2><p class="sub">До 100 сочетаний меток по просмотрам статей. QR и ссылки различаются по utm_content.</p><div class="scroll"><table><thead><tr><th>Источник</th><th>Формат</th><th>Кампания</th><th>Размещение</th><th>Просмотры</th></tr></thead><tbody>'+win.tags.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(!win.tags.length?'<div class="empty">Переходов с UTM пока нет</div>':'')+'</section>';
  }
+ if(page==='sessions'||(page==='overview'&&mode!=='readers'))content=evidence()+content;
+ if(page==='overview'&&['all','service'].includes(mode))content=technical31()+content;
  el('content').innerHTML=content;
  if(el('link-search'))el('link-search').oninput=e=>{for(const r of el('codes').rows)r.hidden=!r.cells[0].textContent.toLowerCase().includes(e.target.value.toLowerCase())};
  if(el('rank'))fill();

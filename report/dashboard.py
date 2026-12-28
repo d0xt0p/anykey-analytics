@@ -2,6 +2,11 @@ import os,sys,datetime as dt,json,re,gzip,ipaddress,base64,time
 from pathlib import Path
 from collections import Counter,defaultdict
 from urllib.parse import urlsplit,unquote,parse_qs,quote
+from traffic import countries, context, EXTRA
+from technical import agent,batches,gateways,CHROME
+from quality import fingerprint,index
+from insights import readers,connect,page,history
+from filters import identity, attach, merged, hosting, summary as summary_rc2
 from report import BASE,LINE,ZONE,SITE,stamp,AUTO
 
 ROOT=Path(__file__).parent
@@ -37,6 +42,14 @@ def netlist(s):
 def blank(n):
     return dict(count=0,users=set(),chart=[0]*n,posts=defaultdict(set),hits=Counter(),src=Counter(),devices=Counter(),tags=Counter(),excluded=0)
 def collect(folder,now,cache,exclude=''):
+    extras=[]
+    technical=[]
+    nav=[]
+    providers={}
+    shift=int(ZONE.utcoffset(None).total_seconds())
+    observed=set()
+    signals={}
+    reasons={}
     owners=owner_hits(folder)
     rows,clients,posts,ignored=[],{},{},[]
     networks=netlist(exclude)
@@ -45,9 +58,13 @@ def collect(folder,now,cache,exclude=''):
     if folder/BASE not in files: raise RuntimeError('No current log')
     earliest=now
     unmatched=0
+    allowed=gateways()
+    lookup,index_updated=index()
+    evidence=[]
+    matches=batches(files,now,allowed,POST,ALIASES)
     for p in files:
         with (gzip.open if p.suffix=='.gz' else open)(p,'rt',errors='replace') as f:
-            for raw in f:
+            for lineno,raw in enumerate(f):
                 if not raw.endswith('\n'):continue
                 match=LINE.match(raw)
                 if not match:
@@ -60,14 +77,37 @@ def collect(folder,now,cache,exclude=''):
                     unmatched+=1
                     continue
                 earliest=min(earliest,t)
+                observed.add(int(t)-(int(t)+shift)%DAY)
                 age=now-t
-                if age<0 or age>=63*DAY or code!='200' or method!='GET':continue
+                if age<0 or age>=63*DAY or method not in ('HEAD','GET'):continue
                 path,_,q=uri.partition('?')
+                service=agent(ua)
+                if service or ua==CHROME:
+                    campaign=re.sub('[^a-z0-9_.-]','_',parse_qs(q).get('utm_campaign',[''])[0].lower()[:64])
+                    article=bool(POST.fullmatch(unquote(path).rstrip('/')))
+                    if (ua==CHROME and ip in allowed and ref in ('','-') and article
+                         and code=='200' and method=='GET' and campaign):
+                        batch=(p,(lineno,raw)) in matches
+                        token=fingerprint(host,uri,t)
+                        exact=lookup[token]>0
+                        if exact:lookup[token]-=1
+                        if exact or batch:
+                            service='service.shlink'
+                            evidence.append([int(t),campaign,'both' if exact and batch else ('exact_only' if exact else 'batch_only')])
+                        else:technical.append([int(t),'candidate.shlink',method,code,campaign,article])
+                    if service:technical.append([int(t),service,method,code,campaign,article])
+                if code!='200' or method!='GET':continue
                 key=(date,ip,path)
                 owner=owners[key]>0
                 if owner:owners[key]-=1
                 path=unquote(path).rstrip('/')
-                if not POST.fullmatch(path) or 'Mozilla/' not in ua or AUTO.search(ua) or re.search('facebookexternalhit|lighthouse|bingpreview|slurp|phantomjs',ua,re.I):continue
+                is_post=POST.fullmatch(path)
+                landing=None if is_post else page(path,parse_qs(q,keep_blank_values=True))
+                if not (is_post or landing):continue
+                kind=('service',service) if service else identity(ua)
+                if kind and kind[0]=='robots' and kind[1].startswith('Preview · '):
+                    campaign=re.sub('[^a-z0-9_.-]','_',parse_qs(q).get('utm_campaign',[''])[0].lower()[:64])
+                    technical.append([int(t),'bot.preview',method,code,campaign,bool(is_post)])
                 try:address=ipaddress.ip_address(ip)
                 except ValueError:continue
                 args=parse_qs(q)
@@ -79,9 +119,24 @@ def collect(folder,now,cache,exclude=''):
                 device=next((k for k in ['Android','iPhone','iPad','Windows','Macintosh','Linux'] if k in ua),'Прочие')
                 # A process-local identity, never written to disk.
                 uid=clients.setdefault((address,ua),len(clients))
+                if landing:
+                    if not kind and not skip:
+                        tag=[src,param('medium'),param('campaign'),param('content')] if utm else None
+                        nav.append((int(t),uid,len(rows),landing,src,tag))
+                    continue
+                if kind:
+                    if not skip:
+                        idx=posts.setdefault(path,len(posts))
+                        tag=[src,param('medium'),param('campaign'),param('content')] if utm else None
+                        extras.append(([int(t),idx,uid,src,device,tag],kind))
+                    continue
                 if skip:ignored.append([int(t),int(owner)])
                 else:
                     idx=posts.setdefault(path,len(posts))
+                    if src=='direct' and not utm:
+                        if ref not in ('','-'):reasons[len(rows)]='Referer без домена'
+                        elif any(k.lower().startswith('utm_') for k in args):reasons[len(rows)]='UTM без читаемого utm_source'
+                    if EXTRA.search(ua):signals[len(rows)]='ua'
                     rows.append([int(t),idx,uid,src,device,[src,param('medium'),param('campaign'),param('content')] if utm else None])
                 for d,n in WINDOWS.items():
                     length=d*DAY
@@ -102,6 +157,11 @@ def collect(folder,now,cache,exclude=''):
     except (OSError,ValueError):titles={}
     def label(t):return dt.datetime.fromtimestamp(t,ZONE).strftime('%d.%m %H:%M')
     result=dict(site=SITE,updated=label(now),offset=ZONE.tzname(None),oldest=label(earliest),bad=unmatched,filter=bool(networks),titles=len(titles),windows={})
+    result.update(technical=technical,evidence=evidence,index_updated=index_updated)
+    result['shlink_filter']=bool(allowed)
+    result["_observed"]=sorted(observed)
+    result["traffic"]=context(rows,countries(clients),signals)
+    result['traffic']['reasons']=reasons
     result.update(now=now,first=max(earliest,now-63*DAY),shift=int(ZONE.utcoffset(None).total_seconds()),rows=rows,ignored=ignored,
                   posts=[[titles.get(path) or path.split('/')[-1].replace('-',' ').capitalize(),'https://'+SITE+quote(path,safe='/')+'/'] for path in posts])
     for d,(a,b) in buckets.items():
@@ -114,10 +174,14 @@ def collect(folder,now,cache,exclude=''):
         length=d*DAY
         n=WINDOWS[d]
         result['windows'][d]=dict(current=stats(a),previous=stats(b),chart=a['chart'],prior=b['chart'],labels=[label(now-length+i*length/n) for i in range(n)],since=label(now-length),prevSince=label(now-2*length),complete=now-earliest>=length,compare=now-earliest>=2*length,articles=articles,src=a['src'].most_common(100),devices=a['devices'].most_common(),tags=[[*k,v] for k,v in a['tags'].most_common(100)],excluded=a['excluded'])
+    connect(result['traffic'],rows,nav)
+    attach(result,extras,hosting(clients,providers=providers))
+    result['traffic']['isp']=providers
     return result
 
 def publish(data,out):
-    data={k:v for k,v in data.items() if k!='windows'}
+    if 'rc2' in data:data=merged(data)
+    data={k:v for k,v in data.items() if k not in ('windows','_observed')}
     content=(ROOT/'dashboard.html').read_text().replace('@@ANY@@',base64.b64encode((ROOT/'any.webp').read_bytes()).decode()).replace('@@DATA@@',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
     tmp=out/'dashboard.tmp'
     tmp.write_text(content)
@@ -127,26 +191,32 @@ def publish(data,out):
 def ready(out,weekly,host,now):
     try:
         mark=json.loads((weekly/'ready.json').read_text())
-        if mark['host']!=host or not 0<=now-mark['completed']<int(os.getenv('INTERVAL','900'))*2+120:
+        if mark.get("build")!="2.3.0" or mark['host']!=host or not 0<=now-mark['completed']<int(os.getenv('INTERVAL','900'))*2+120:
             return False
-        for path,key in ((out/'dashboard.html','html'),(out/'summary-v1.json','api'),(weekly/'bot.json','bot')):
+        for path,key in ((out/'summary-v2.json','api2'),(out/'dashboard.html','html'),(out/'summary-v1.json','api'),(weekly/'bot.json','bot')):
             st=path.stat()
             if not st.st_size or st.st_mtime_ns!=mark[key]:return False
         api=json.loads((out/'summary-v1.json').read_text())
         bot=json.loads((weekly/'bot.json').read_text())
-        return (api['version']==1 and api['updated']==bot['updated']==mark['updated']
-                and api['totals']==bot['seven']['totals'] and len(api['rows'])==api['totals'][3]
+        v2=json.loads((out/'summary-v2.json').read_text())
+        return (v2['version']==2 and v2['updated']==api['updated'] and v2['totals']==api['totals'] and api['version']==1 and api['updated']==bot['updated']==mark['updated']
+                and v2.get('rc3',{}).get('policy')=='rc3' and v2['rc3']['readers']['totals']==bot['seven']['totals'] and len(api['rows'])==api['totals'][3]
                 and sum(r[1] for r in api['rows'])==api['totals'][0])
     except (OSError,ValueError,TypeError,KeyError,IndexError):return False
 
 def generate(data,cache,out,weekly,links,host):
     from bridge import summary,save
     from metrics import publish22
-    save(weekly/'latest.json',summary(data))
+    save(weekly/'latest.json',summary(readers(data)))
     publish22(data,cache,out,weekly,links)
+    from metrics import publisher
+    v2=summary_rc2(data,publisher(data))
+    data['archive']=history(data,weekly)
+    v2['rc3']['history']=data['archive']
+    save(out/"summary-v2.json",v2,mode=0o644)
     publish(data,out)
-    save(weekly/'ready.json',dict(host=host,completed=int(time.time()),updated=data['now'],
-        html=(out/'dashboard.html').stat().st_mtime_ns,api=(out/'summary-v1.json').stat().st_mtime_ns,
+    save(weekly/'ready.json',dict(build='2.3.0',host=host,completed=int(time.time()),updated=data['now'],
+        api2=(out/'summary-v2.json').stat().st_mtime_ns,html=(out/'dashboard.html').stat().st_mtime_ns,api=(out/'summary-v1.json').stat().st_mtime_ns,
         bot=(weekly/'bot.json').stat().st_mtime_ns))
 
 if __name__=='__main__':
@@ -161,11 +231,11 @@ if __name__=='__main__':
         from metrics import snapshot,publisher
         from bot import chart
         data=collect(Path('/logs'),int(time.time()),cache,os.getenv('EXCLUDE_IPS',''))
-        bot=snapshot(data)
+        bot=snapshot(readers(data))
         api=publisher(data)
-        if api['totals']!=bot['seven']['totals'] or not chart(bot['seven']).startswith(b'\x89PNG'):
+        if summary_rc2(data,api)['rc3']['readers']['totals']!=bot['seven']['totals'] or not chart(bot['seven']).startswith(b'\x89PNG'):
             sys.exit('Preflight failed')
-        json.dumps([api,bot],allow_nan=False)
+        json.dumps([api,summary_rc2(data,api),bot],allow_nan=False)
         print('Preflight OK: logs, API v1, bot and PNG')
         sys.exit(0)
     while True:
