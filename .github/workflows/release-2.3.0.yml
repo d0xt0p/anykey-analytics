@@ -1,0 +1,28 @@
+name: Publish AnyKey Analytics 2.3.0
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'd0xt0p/anykey-analytics'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release and package tracked files
+        run: |
+          test "$(cat VERSION)" = 2.3.0
+          bash install.sh --test
+          docker compose --env-file .env.example config -q
+          git archive --prefix=anykey-analytics-2.3.0/ --format=zip -o AnyKey-Analytics-2.3.0.zip HEAD
+          unzip -tq AnyKey-Analytics-2.3.0.zip
+          sha256sum AnyKey-Analytics-2.3.0.zip > SHA256SUMS
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.3.0 AnyKey-Analytics-2.3.0.zip SHA256SUMS --target "$GITHUB_SHA" --title "AnyKey Analytics 2.3.0" --notes-file RELEASE-2.3.0.md
