@@ -25,8 +25,76 @@ button.post{white-space:normal;text-align:left;padding:3px;overflow-wrap:anywher
 .why{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 @media(max-width:600px){#segments button{font-size:12px;padding:8px;flex:auto}}
 .spark3{height:94px;display:flex;gap:4px;margin:12px 0}.spark3 span{flex:1;background:var(--line);display:flex;align-items:end;border-radius:4px}.spark3 i{width:100%;min-height:2px;background:var(--mint);border-radius:4px}.spark3 span:hover i{background:#ffbf7e}nav{overflow-x:auto;min-width:0}nav button{white-space:nowrap}header .wrap{flex-wrap:wrap}header nav{width:100%;order:3}header .wrap{padding-bottom:8px}
+</style><style id="anykey-ui-v1">
+/* AnyKey UI 1.0 — shared tokens and controls */
+body.ak-ui {
+ --ak-bg:#090f19; --ak-card:#131d2b; --ak-raised:#1c293c; --ak-edge:#28364a;
+ --ak-ink:#f0f5ff; --ak-dim:#a1b1c8; --ak-mint:#56dfc2; --ak-apricot:#ffa467;
+ --ak-active:var(--ak-mint); --ak-contrast:#09221f; --ak-soft:#19373a;
+ --ak-radius:14px; --ak-control:9px; --ak-positive:#60d7a1;
+ --bg:var(--ak-bg);--panel:var(--ak-card);--line:var(--ak-edge);--ink:var(--ak-ink);
+ --sub:var(--ak-dim);--muted:var(--ak-dim);--up:var(--ak-raised);--mint:var(--ak-mint);
+ --a:var(--ak-active);--fade:var(--ak-soft);
+ background:var(--ak-bg);color:var(--ak-ink);color-scheme:dark;
+ font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+body.ak-ui.light {
+ --ak-bg:#eff3f8;--ak-card:#fff;--ak-raised:#e5edf6;--ak-edge:#d6e0ed;
+ --ak-ink:#182539;--ak-dim:#52647a;--ak-mint:#007763;--ak-apricot:#b44809;
+ --ak-contrast:white;--ak-soft:#def4ef;--ak-positive:#08714d;color-scheme:light
+}
+.ak-ui :is(button,input,select,textarea,.btn,.ext){border-radius:var(--ak-control)}
+.ak-ui :is(input,select,textarea,.btn,.ext){border-color:var(--ak-edge)}
+.ak-ui :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--ak-active);outline-offset:2px}
+.ak-ui :is(button,.btn){transition:background-color .15s,color .15s,border-color .15s}
+.ak-ui :is(.panel,.stat,dialog,.box){border-radius:var(--ak-radius);border-color:var(--ak-edge)}
+.ak-ui :is(.stat strong,.big){font-size:clamp(26px,2.4vw,34px);font-weight:700;letter-spacing:-1px}
+.ak-ui .brand{font-size:20px;letter-spacing:-.65px;font-weight:750;gap:10px}
+.ak-ui .brand span{color:var(--ak-active)}
+.ak-ui :is(.top h1,.title h1){font-size:clamp(23px,2vw,29px);line-height:1.24;letter-spacing:-.8px}
+.ak-ui :is(nav,.tabs,.side) button{font-size:13px;font-weight:600}
+.ak-ui :is(nav button[aria-pressed=true],.tabs .on,.side .on,.side .on:hover){background:var(--ak-soft);color:var(--ak-active)}
+.ak-ui :is(th,td){font-variant-numeric:tabular-nums}
+.ak-ui tbody tr:hover{background:var(--ak-raised)}
+@media(prefers-reduced-motion:reduce){.ak-ui *{transition:none!important;scroll-behavior:auto!important}}
+
+body.ak-analytics header,.ak-analytics :is(.box,.period,input,select){background:var(--ak-card)}
+.ak-analytics .wrap{width:min(1360px,94%)}
+.ak-analytics header .wrap{gap:12px;padding:15px 0 9px}
+.ak-analytics header .brand img{width:44px;height:44px;border-radius:13px;box-shadow:0 0 0 1px var(--line)}
+.ak-analytics header nav{color:var(--muted);gap:5px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:3px 0}
+.ak-analytics header nav button{padding:9px 13px}
+.ak-analytics header .tools>*{font-size:13px;padding:8px 12px;border:1px solid var(--line)}
+.ak-analytics :is(button,.ext):hover{background:var(--ak-raised);color:var(--ink)}
+.ak-analytics header nav button[aria-pressed=true]{color:var(--mint);background:var(--ak-soft)}
+.ak-analytics #segments button{border-radius:10px;padding:9px 13px}
+.ak-analytics #segments button[aria-pressed=true],.ak-analytics .period button[aria-pressed=true]{color:var(--ak-contrast);background:var(--mint);border-color:var(--mint)}
+.ak-analytics .card:before{display:none}
+.ak-analytics .card:first-child{box-shadow:inset 0 2px var(--mint)}
+.ak-analytics .card{padding:18px 20px}
+.ak-analytics .up{color:var(--ak-positive)}
+.ak-analytics .track{height:7px;background:var(--line)}
+.ak-analytics .box h2{font-size:17px}
+.ak-analytics .box td details{margin:0}
+.ak-analytics .box td summary:hover{color:var(--mint)}
+.ak-analytics.light .notice{color:#804000;background:#fff2df;border-color:#ebd5b5}
+.ak-analytics.light .warn{color:#a63a00}
+.ak-analytics .scroll{scrollbar-width:thin}
+@media(max-width:980px){.ak-analytics .grid.split{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .ak-analytics header .brand{font-size:17px;gap:6px}
+ .ak-analytics header .brand img{width:32px;height:32px;border-radius:9px}
+ .ak-analytics header .tools>*{padding:6px;font-size:12px}
+ .ak-analytics header nav button{padding:8px 10px}
+ .ak-analytics .card{padding:13px 10px;font-size:13px}
+ .ak-analytics #segments button{padding:8px}
+ .ak-analytics .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ak-analytics .box{overflow-wrap:anywhere}
+ .ak-analytics .period{width:100%}
+ .ak-analytics .period button{flex:auto}
+}
 </style></head>
-<body><header><div class="wrap row"><div class="brand"><img alt="Any" src="data:image/webp;base64,@@ANY@@"><div>AnyKey<span>.blog</span></div></div><nav id="nav"></nav><div class="tools"><button id="theme"></button><a class="ext" href="/technical/" target="_blank" rel="noopener">GoAccess ↗</a></div></div></header>
+<body class="ak-ui ak-analytics"><header><div class="wrap row"><div class="brand"><img alt="Any" src="data:image/webp;base64,@@ANY@@"><div>AnyKey <span>Analytics</span></div></div><nav id="nav" aria-label="Разделы аналитики"></nav><div class="tools"><button id="theme"></button><a class="ext" href="/technical/" target="_blank" rel="noopener">GoAccess ↗</a></div></div></header>
 <main class="wrap"><div class="row title"><div><h1 id="heading"></h1><p id="stamp" class="sub"></p></div><div class="period" id="period"></div></div><div id="dates" hidden><label>С <input type="date" id="from" required></label><label>По <input type="date" id="to" required></label><button id="apply">Применить</button><span id="error" role="alert"></span></div><div id="segments" role="group" aria-label="Категории трафика"></div><div id="notice"></div><div id="content"></div>
 <footer><div id="credit"></div><span id="status"></span><details><summary>Как считаются показатели</summary><p>Все запросы — GET 200 к статьям /год/месяц/день/статья/ после исключения своих и тестовых запросов. Полные технические журналы анализирует GoAccess. Категория определяется на всю доступную сессию. Одинаковый фильтр действует в обоих периодах.</p><p>Посетитель ≈ сочетание IP и User-Agent в пределах периода. Общая сеть может объединить людей, смена устройства — разделить. В строке статьи уникальность определяется отдельно. Повтор — второе и каждое следующее открытие той же статьи тем же клиентом.</p><p>Источник каждого просмотра определяется по utm_source, затем по домену Referer. Открытия без этих данных включают переходы с неизвестным источником. Сравнение — с предыдущим интервалом той же длины. Проверяется глубина журналов, возможны пробелы между ротациями.</p></details></footer></main>
 <script>

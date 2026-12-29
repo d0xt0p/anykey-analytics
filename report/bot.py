@@ -109,7 +109,7 @@ def call(cfg,method,body):
         boundary=os.urandom(18).hex()
         data=(f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{cfg["chat"]}\r\n'
               f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="views.png"\r\nContent-Type: image/png\r\n\r\n').encode()+body+f'\r\n--{boundary}--\r\n'.encode()
-        req=Request(url,data=data,headers={'User-Agent':'AnyKey-Analytics/2.3.0','Content-Type':'multipart/form-data; boundary='+boundary})
+        req=Request(url,data=data,headers={'User-Agent':'AnyKey-Analytics/2.3.1','Content-Type':'multipart/form-data; boundary='+boundary})
         with build_opener(NoRedirect).open(req,timeout=25) as res:reply=json.load(res)
     if not reply.get('ok'):raise ValueError('Bot API')
     return reply['result']

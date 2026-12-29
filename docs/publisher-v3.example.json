@@ -1,0 +1,560 @@
+{
+  "version": 3,
+  "build": "2.3.1",
+  "site": "example.org",
+  "audience": "readers",
+  "updated": 1797772500,
+  "utc_offset_seconds": 14400,
+  "periods": {
+    "24h": {
+      "current": {
+        "start": 1797686101,
+        "end": 1797772501,
+        "complete": true,
+        "totals": {
+          "views": 2,
+          "visitors": 1,
+          "repeats": 1,
+          "articles": 1
+        },
+        "sessions": 1,
+        "entries": {
+          "youtube": 1
+        },
+        "sources": {
+          "youtube": 2
+        },
+        "attributed_views": {
+          "youtube": 2
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 2,
+            "visitors": 1,
+            "repeats": 1
+          }
+        ],
+        "placements": {
+          "qr": 1,
+          "link": 1,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_link",
+            "placement": "link",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          },
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_qr",
+            "placement": "qr",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 2,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 2,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "depth": 2.0
+      },
+      "previous": {
+        "start": 1797599701,
+        "end": 1797686101,
+        "complete": true,
+        "totals": {
+          "views": 1,
+          "visitors": 1,
+          "repeats": 0,
+          "articles": 1
+        },
+        "sessions": 1,
+        "entries": {
+          "youtube": 1
+        },
+        "sources": {
+          "youtube": 1
+        },
+        "attributed_views": {
+          "youtube": 1
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 1,
+            "visitors": 1,
+            "repeats": 0
+          }
+        ],
+        "placements": {
+          "qr": 0,
+          "link": 1,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_link",
+            "placement": "link",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "depth": 1.0
+      },
+      "comparable": true,
+      "change_pct": {
+        "views": 100.0,
+        "visitors": 0.0,
+        "repeats": null,
+        "articles": 0.0,
+        "sessions": 0.0,
+        "depth": 100.0
+      }
+    },
+    "7d": {
+      "current": {
+        "start": 1797167701,
+        "end": 1797772501,
+        "complete": true,
+        "totals": {
+          "views": 3,
+          "visitors": 1,
+          "repeats": 2,
+          "articles": 1
+        },
+        "sessions": 2,
+        "entries": {
+          "youtube": 2
+        },
+        "sources": {
+          "youtube": 3
+        },
+        "attributed_views": {
+          "youtube": 3
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 3,
+            "visitors": 1,
+            "repeats": 2
+          }
+        ],
+        "placements": {
+          "qr": 1,
+          "link": 2,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_link",
+            "placement": "link",
+            "views": 2,
+            "visitors": 1,
+            "sessions": 2
+          },
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_qr",
+            "placement": "qr",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 3,
+            "visitors": 1,
+            "sessions": 2
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 3,
+            "visitors": 1,
+            "sessions": 2
+          }
+        ],
+        "depth": 1.5
+      },
+      "previous": {
+        "start": 1796562901,
+        "end": 1797167701,
+        "complete": true,
+        "totals": {
+          "views": 1,
+          "visitors": 1,
+          "repeats": 0,
+          "articles": 1
+        },
+        "sessions": 1,
+        "entries": {
+          "youtube": 1
+        },
+        "sources": {
+          "youtube": 1
+        },
+        "attributed_views": {
+          "youtube": 1
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 1,
+            "visitors": 1,
+            "repeats": 0
+          }
+        ],
+        "placements": {
+          "qr": 1,
+          "link": 0,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_qr",
+            "placement": "qr",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "depth": 1.0
+      },
+      "comparable": true,
+      "change_pct": {
+        "views": 200.0,
+        "visitors": 0.0,
+        "repeats": null,
+        "articles": 0.0,
+        "sessions": 100.0,
+        "depth": 50.0
+      }
+    },
+    "30d": {
+      "current": {
+        "start": 1795180501,
+        "end": 1797772501,
+        "complete": true,
+        "totals": {
+          "views": 4,
+          "visitors": 1,
+          "repeats": 3,
+          "articles": 1
+        },
+        "sessions": 3,
+        "entries": {
+          "youtube": 3
+        },
+        "sources": {
+          "youtube": 4
+        },
+        "attributed_views": {
+          "youtube": 4
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 4,
+            "visitors": 1,
+            "repeats": 3
+          }
+        ],
+        "placements": {
+          "qr": 2,
+          "link": 2,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_link",
+            "placement": "link",
+            "views": 2,
+            "visitors": 1,
+            "sessions": 2
+          },
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_qr",
+            "placement": "qr",
+            "views": 2,
+            "visitors": 1,
+            "sessions": 2
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 4,
+            "visitors": 1,
+            "sessions": 3
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 4,
+            "visitors": 1,
+            "sessions": 3
+          }
+        ],
+        "depth": 1.333
+      },
+      "previous": {
+        "start": 1792588501,
+        "end": 1795180501,
+        "complete": false,
+        "totals": {
+          "views": 1,
+          "visitors": 1,
+          "repeats": 0,
+          "articles": 1
+        },
+        "sessions": 1,
+        "entries": {
+          "youtube": 1
+        },
+        "sources": {
+          "youtube": 1
+        },
+        "attributed_views": {
+          "youtube": 1
+        },
+        "articles": [
+          {
+            "title": "Example",
+            "url": "https://example.org/2024/01/22/example/",
+            "views": 1,
+            "visitors": 1,
+            "repeats": 0
+          }
+        ],
+        "placements": {
+          "qr": 0,
+          "link": 1,
+          "other": 0
+        },
+        "utm": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "source": "youtube",
+            "medium": "shorts",
+            "campaign": "demo",
+            "content": "shorts_link",
+            "placement": "link",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "campaigns": [
+          {
+            "url": "https://example.org/2024/01/22/example/",
+            "campaign": "demo",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "platforms": [
+          {
+            "source": "youtube",
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1
+          }
+        ],
+        "depth": 1.0
+      },
+      "comparable": false,
+      "change_pct": {
+        "views": null,
+        "visitors": null,
+        "repeats": null,
+        "articles": null,
+        "sessions": null,
+        "depth": null
+      }
+    }
+  },
+  "history": {
+    "fields": [
+      "readers",
+      "suspect",
+      "robots",
+      "service",
+      "daily_visitors"
+    ],
+    "days": {
+      "2026-12-13": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "2026-12-19": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "periods": {
+      "90": {
+        "current": {
+          "start": "2026-09-21",
+          "end": "2026-12-19",
+          "coverage": 2,
+          "views": 2
+        },
+        "previous": {
+          "start": "2026-06-23",
+          "end": "2026-09-20",
+          "coverage": 0,
+          "views": null
+        },
+        "change_pct": null
+      },
+      "365": {
+        "current": {
+          "start": "2025-12-20",
+          "end": "2026-12-19",
+          "coverage": 2,
+          "views": 2
+        },
+        "previous": {
+          "start": "2024-12-20",
+          "end": "2025-12-19",
+          "coverage": 0,
+          "views": null
+        },
+        "change_pct": null
+      }
+    }
+  },
+  "freshness": {
+    "interval_seconds": 900,
+    "stale_after": 1797774420,
+    "first_available": 1795180500.0,
+    "shlink_index_updated": null
+  },
+  "quality": {
+    "window": "7d",
+    "categories": {
+      "readers": [
+        3,
+        2
+      ],
+      "suspect": [
+        0,
+        0
+      ],
+      "robots": [
+        0,
+        0
+      ],
+      "service": [
+        0,
+        0
+      ]
+    },
+    "shlink_filter": false,
+    "shlink_matches": {},
+    "technical_counts": {}
+  },
+  "shlink": null
+}

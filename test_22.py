@@ -84,6 +84,11 @@ with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
     (root/'dashboard.html').write_text('fresh legacy HTML')
     assert not ready(root,root,'new',time.time())
+    # Provide session metadata required by the 2.3 reader-only export.
+    from traffic import context
+    from filters import attach
+    data.update(traffic=context(data['rows'],({},'missing'),{}),shift=14400,shlink_filter=False)
+    attach(data,[],({},'missing'))
     old=os.umask(0o077)
     try:generate(data,root/'titles',root,root,root/'links','new')
     finally:os.umask(old)

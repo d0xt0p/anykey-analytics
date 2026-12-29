@@ -39,7 +39,7 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 
 def request(url,headers,body=None):
-    headers={'User-Agent':'AnyKey-Analytics/2.3.0',**headers}
+    headers={'User-Agent':'AnyKey-Analytics/2.3.1',**headers}
     req=Request(url,data=None if body is None else json.dumps(body).encode(),headers=headers)
     with build_opener(NoRedirect).open(req,timeout=20) as res:
         return json.loads(res.read(8000000))

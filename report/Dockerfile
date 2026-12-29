@@ -5,5 +5,5 @@ WORKDIR /app
 COPY report.py .
 RUN python3 report.py --self-test
 ENTRYPOINT ["python3","/app/report.py"]
-COPY quality.py technical.py insights.py filters.py traffic.py any.webp dashboard.py dashboard.html bridge.py bot.py metrics.py titles.py ./
+COPY publisher_v3.py quality.py technical.py insights.py filters.py traffic.py any.webp dashboard.py dashboard.html bridge.py bot.py metrics.py titles.py ./
 RUN python3 -c "import maxminddb, dashboard, titles, ssl, bot, PIL; assert ssl.create_default_context().cert_store_stats()['x509_ca'] > 0"

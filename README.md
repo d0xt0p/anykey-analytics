@@ -1,6 +1,8 @@
-# AnyKey Analytics 2.3.0
+# AnyKey Analytics 2.3.1
 
-[Скачать ZIP](https://github.com/d0xt0p/anykey-analytics/releases/download/v2.3.0/AnyKey-Analytics-2.3.0.zip) · [Релиз и контрольная сумма](https://github.com/d0xt0p/anykey-analytics/releases/tag/v2.3.0) · [Интеграции](OPERATIONS.md) · [MIT](LICENSE)
+[Скачать ZIP](https://github.com/d0xt0p/anykey-analytics/releases/download/v2.3.1/AnyKey-Analytics-2.3.1.zip) · [Релиз и контрольная сумма](https://github.com/d0xt0p/anykey-analytics/releases/tag/v2.3.1) · [Интеграции](OPERATIONS.md) · [MIT](LICENSE)
+
+В версии 2.3.1 доступна тема AnyKey UI 1.0 и [API v3 для Publisher](API-v3.md) с готовыми сравнениями за сутки, 7 и 30 дней. Снимки ниже иллюстрируют предыдущую версию 2.3.0.
 
 Какие статьи читают после выхода ролика? Откуда пришли читатели и сколько из них вернулись к той же статье? AnyKey Analytics строит русскоязычную панель по журналам Nginx Proxy Manager (NPM). Для сбора данных не нужно добавлять JavaScript на страницы блога.
 
@@ -77,14 +79,14 @@ ssh -N -L 127.0.0.1:17890:127.0.0.1:17890 user@server
 
 ![Пример PNG из бота версии 2.2.1 на демонстрационных данных](docs/telegram.png)
 
-- **Publisher** может читать `GET /api/v2/summary.json`. Для вероятных читателей используйте `rc3.readers` и `rc3.readers.utm`, для источников входа — `rc3.acquisition.entries`. В `rc3.technical` доступны проверки, в `rc4.matches` — основания сверки Shlink. Имена разделов сохранены для совместимости. Корневые итоги и API v1 охватывают более широкую выборку. Снимок обновляется примерно каждые 15 минут. [Описание API и проверка доступа](INSTALL-2.2.md#api-только-для-чтения).
+- **Publisher** получает готовую статистику читателей через `GET /api/v3/publisher.json`. [Контракт, примеры и кэш](API-v3.md). API v1 и v2 сохранены.
 - **Shlink** подключается через `python3 integrations.py shlink`. Для планирования ссылок запустите `python3 links.py --help`. Перед использованием `--apply` проверьте домен и целевую статью.
 - **Zabbix 8.0** получает 18 метрик через отдельный сборщик. [Инструкция и шаблон](OPERATIONS.md#zabbix-80).
 - **Собственные визиты** можно исключить через `EXCLUDE_IPS` или [cookie и дополнительный журнал NPM](INSTALL-2.1.md).
 
 Для другого сайта проверьте структуру постоянных ссылок WordPress. Оформление, примеры Shlink, настройки исключения владельца и профиль Zabbix рассчитаны на AnyKey.blog. Ссылка из бота ведёт на `https://analytics.<SITE>/`.
 
-## Обновление с 2.2.1 и 2.3 RC
+## Обновление с 2.2.1, 2.3 RC и 2.3.0
 
 Из отдельного каталога новой версии выполните команду ниже. Укажите путь к действующей установке. Сохраните локальные изменения compose.yaml, nginx.conf и report отдельно.
 

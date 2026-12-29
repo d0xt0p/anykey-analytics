@@ -47,6 +47,8 @@ with tempfile.TemporaryDirectory() as tmp:
         return json.loads((p/'summary-v2.json').read_text())
     r=scan()
     assert r['rc4']['matches']=={'both':19,'exact_only':4}
+    v3=json.loads((p/'publisher-v3.json').read_text())
+    assert v3['periods']['7d']['current']['totals']['views']==0 and not v3['periods']['7d']['current']['utm']
     assert r['rc3']['technical']['counts']=={'service.shlink':23}
     assert r['rc3']['readers']['totals']==[0,0,0,0]
     assert info['created'][0] not in json.dumps(r)+(p/'dashboard.html').read_text()

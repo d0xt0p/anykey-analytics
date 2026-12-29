@@ -188,17 +188,22 @@ def publish(data,out):
     tmp.chmod(0o644)
     tmp.replace(out/'dashboard.html')
 
+from publisher_v3 import build as build_v3
+
 def ready(out,weekly,host,now):
     try:
         mark=json.loads((weekly/'ready.json').read_text())
-        if mark.get("build")!="2.3.0" or mark['host']!=host or not 0<=now-mark['completed']<int(os.getenv('INTERVAL','900'))*2+120:
+        if mark.get("build")!="2.3.1" or mark['host']!=host or not 0<=now-mark['completed']<int(os.getenv('INTERVAL','900'))*2+120:
             return False
-        for path,key in ((out/'summary-v2.json','api2'),(out/'dashboard.html','html'),(out/'summary-v1.json','api'),(weekly/'bot.json','bot')):
+        for path,key in ((out/'publisher-v3.json','api3'),(out/'summary-v2.json','api2'),(out/'dashboard.html','html'),(out/'summary-v1.json','api'),(weekly/'bot.json','bot')):
             st=path.stat()
             if not st.st_size or st.st_mtime_ns!=mark[key]:return False
         api=json.loads((out/'summary-v1.json').read_text())
         bot=json.loads((weekly/'bot.json').read_text())
         v2=json.loads((out/'summary-v2.json').read_text())
+        v3=json.loads((out/'publisher-v3.json').read_text())
+        if (v3['version']!=3 or v3['audience']!='readers' or v3['updated']!=api['updated']
+            or [v3['periods']['7d']['current']['totals'][k] for k in ('views','visitors','repeats','articles')]!=bot['seven']['totals']):return False
         return (v2['version']==2 and v2['updated']==api['updated'] and v2['totals']==api['totals'] and api['version']==1 and api['updated']==bot['updated']==mark['updated']
                 and v2.get('rc3',{}).get('policy')=='rc3' and v2['rc3']['readers']['totals']==bot['seven']['totals'] and len(api['rows'])==api['totals'][3]
                 and sum(r[1] for r in api['rows'])==api['totals'][0])
@@ -213,10 +218,11 @@ def generate(data,cache,out,weekly,links,host):
     v2=summary_rc2(data,publisher(data))
     data['archive']=history(data,weekly)
     v2['rc3']['history']=data['archive']
+    save(out/'publisher-v3.json',build_v3(data,v2),mode=0o644)
     save(out/"summary-v2.json",v2,mode=0o644)
     publish(data,out)
-    save(weekly/'ready.json',dict(build='2.3.0',host=host,completed=int(time.time()),updated=data['now'],
-        api2=(out/'summary-v2.json').stat().st_mtime_ns,html=(out/'dashboard.html').stat().st_mtime_ns,api=(out/'summary-v1.json').stat().st_mtime_ns,
+    save(weekly/'ready.json',dict(build='2.3.1',host=host,completed=int(time.time()),updated=data['now'],
+        api3=(out/'publisher-v3.json').stat().st_mtime_ns,api2=(out/'summary-v2.json').stat().st_mtime_ns,html=(out/'dashboard.html').stat().st_mtime_ns,api=(out/'summary-v1.json').stat().st_mtime_ns,
         bot=(weekly/'bot.json').stat().st_mtime_ns))
 
 if __name__=='__main__':
@@ -235,8 +241,8 @@ if __name__=='__main__':
         api=publisher(data)
         if summary_rc2(data,api)['rc3']['readers']['totals']!=bot['seven']['totals'] or not chart(bot['seven']).startswith(b'\x89PNG'):
             sys.exit('Preflight failed')
-        json.dumps([api,summary_rc2(data,api),bot],allow_nan=False)
-        print('Preflight OK: logs, API v1, bot and PNG')
+        json.dumps([api,summary_rc2(data,api),build_v3(data,summary_rc2(data,api)),bot],allow_nan=False)
+        print('Preflight OK: logs, API v1/v2/v3, bot and PNG')
         sys.exit(0)
     while True:
         try:

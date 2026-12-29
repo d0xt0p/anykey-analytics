@@ -186,7 +186,7 @@ def summary(data, api):
     result['rc4']=aggregate(data,view,start,end)
     result['flagged_sessions']=counts['suspect'][1]
     total=sum(v[0] for v in counts.values())
-    result['rc3']=dict(policy='rc3',build='2.3.0',technical=details(data.get('technical',[]),start,end),
+    result['rc3']=dict(policy='rc3',build='2.3.1',technical=details(data.get('technical',[]),start,end),
          shlink_filter=data.get('shlink_filter',False),readers=clean,acquisition=acquisition(view,start,end),
          categories=counts,robot_requests=dict(robots),automation_pct=round(100*counts['robots'][0]/total,2) if total else None,
          attribution='IP Geolocation by DB-IP · https://db-ip.com/ · CC BY 4.0' if full['rc2']['asn']=='ok' or data['traffic']['geo']=='ok' else None)
